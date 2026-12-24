@@ -66,6 +66,27 @@ The second jump has a different cause. The first erasing also damaged the pointe
 
 With World 8 and victory mode set, the game plays its full ending.
 
+## How it is played
+
+Seconds are counted from the moment Mario can first be controlled.
+
+| Seconds | TIME | Frame | Action | Why |
+|---|---|---|---|---|
+| 0-58.7 | | 195-3725 | Play 1-1 and 1-2, take the warp zone pipe to World 2 | |
+| 65.6, 71.0 | 392, 381 | 4139, 4461 | Take the mushroom, then the fire flower | Fireballs are needed |
+| 75.7 | 372 | 4745, 4747 | Throw two fireballs to the left; four enemies fall on frame 4751 | Four score updates land in one list |
+| 75.8 | 372 | 4753 | Jump and break the brick overhead (hit on frame 4758) | The list overflows; 36 vines |
+| 78.0, 79.9 | 366, 361 | 4883, 4997 | Defeat two more enemies at exact screen positions | Leaves `1D DD` for the second jump |
+| 81.3-82.2 | 358-356 | 5084-5134 | Hit three coin blocks | Leaves `6C 4A 1F` |
+| 83.7 | 352 | 5228 | Throw a fireball to the right | It must be at X = `E7` later |
+| 84.1-84.8 | 351 | 5248-5293 | Pause with Start | Purpose not confirmed |
+| 85.1 | 350 | 5307 | Jump into the vine block (hit on frame 5312) | 37 vines are erased |
+| **85.1** | 350 | **5312** | **P1: A + Select. P2: A + Left** | **First jump: World 8** |
+| 85.2-88.7 | 350-346 | 5314-5529 | Walk right, throw fireballs, jump | A fireball's hitbox must spell `JMP $0099` |
+| **88.8** | 346 | **5530-5533** | **P1: A + B + Select + Right. P2: A + Left** | **Second jump: victory mode** |
+
+These presses must land on exact frames, so this is a tool-assisted run. We have not tried it by hand.
+
 ## Compared with Kan18's description
 
 [The document](https://github.com/Kan18/smb1/blob/main/docs/memory-corruption.md) explains the overflow, the 36 vines, the return to `$0090` and the first controller jump to World 8. Our trace agrees with all of that. It includes no input file, and it describes the ending of its run differently from what we find in this video:
@@ -104,6 +125,40 @@ The presses are in [`data/reconstructed.fm2`](data/reconstructed.fm2). Rows coun
 ```sh
 gcc -O3 -march=native -w -o emu/play emu/play.c
 ./emu/play "$SMB1_ROM" data/reconstructed.fm2 2   # set SMB1_ROM first, see below
+```
+
+## Proof that these inputs reach the ending
+
+![The ending in BizHawk NesHawk](images/ending_neshawk.png)
+
+*BizHawk NesHawk playing the same inputs: the ending over World 2-1 terrain.*
+
+`emu/proof.c` records every write to the world and mode, every instruction run from RAM, and every use of the game's own axe routine:
+
+```
+frame 5313: CPU runs RAM at $0090: 50 07 E2
+frame 5313: CPU runs RAM at $0099: 6C 4A 1F
+frame 5313: $075F 01 -> 07, written by $830E      World 8
+frame 5533: CPU runs RAM at $04C9: 86 08 8E
+frame 5533: CPU runs RAM at $04CB: 8E 44 91
+frame 5533: CPU runs RAM at $04CE: 4C 99 00
+frame 5533: CPU runs RAM at $0099: 6C 4A 1F
+frame 5533: $0770 01 -> 02, written by $82F2      victory
+axe routine executions in the whole run: 0
+```
+
+| | Axe routine `$DE0E` | Victory mode written by |
+|---|---|---|
+| These inputs | 0 times | `$82F2`, reached through the controllers |
+| Normal finish, [TASVideos #1715](https://tasvideos.org/1715M) (control) | once, on frame 17,866 | `$DE15`, the axe routine |
+
+So this run ends through a second controller jump, not by touching an axe. BizHawk NesHawk hits the same addresses on the same frames ([log](data/neshawk_verify.log)).
+
+**What this does not show:** that the run described by Kan18 fails. Its inputs are not public, so we cannot test it. What we can offer is a complete input file that anyone can replay.
+
+```sh
+gcc -O2 -w -o emu/proof emu/proof.c
+./emu/proof "$SMB1_ROM" data/final.txt
 ```
 
 ## Verification
