@@ -8,7 +8,7 @@ In December 2026 a video circulated of the NES game being finished in under 90 s
 
 | Video | Content |
 |---|---|
-| [ace_explained_en.mp4](video/ace_explained_en.mp4) | Start here. The game pauses at each key moment; boxes and arrows link what is on screen to its memory cell and show where the CPU reads and jumps |
+| [ace_explained_en.mp4](video/ace_explained_en.mp4) | Start here (7:30). No programming background needed: it first explains addresses, pointers and instructions, then pauses the game at each key moment. Blue shows data being read or written, red shows where the CPU runs |
 | [ace_explained_zh.mp4](video/ace_explained_zh.mp4) | The same with Chinese captions |
 | [ace_overview_zh.mp4](video/ace_overview_zh.mp4) | The whole run with controllers, key memory and Chinese captions |
 

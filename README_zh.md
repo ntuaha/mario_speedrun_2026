@@ -8,7 +8,7 @@
 
 | 影片 | 內容 |
 |---|---|
-| [ace_explained_zh.mp4](video/ace_explained_zh.mp4) | 建議先看這支。遊戲在關鍵處暫停，用方框和箭頭標出畫面物件對應哪一格記憶體，以及 CPU 讀到哪裡、跳去哪裡 |
+| [ace_explained_zh.mp4](video/ace_explained_zh.mp4) | 建議先看這支（7 分 30 秒）。不需要程式背景：先說明位址、指標和指令，再於關鍵處暫停遊戲講解。藍色是讀寫資料，紅色是 CPU 執行到哪裡 |
 | [ace_overview_zh.mp4](video/ace_overview_zh.mp4) | 從開機到結局，含兩支手把、關鍵記憶體與字幕 |
 | [ace_explained_en.mp4](video/ace_explained_en.mp4) | 講解動畫的英文版 |
 
