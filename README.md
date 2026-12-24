@@ -1,95 +1,95 @@
-# 初代《超級瑪利歐兄弟》2-1 直接破關：ACE 怎麼發生的
+# Beating Super Mario Bros. from World 2-1: how the ACE happens
 
-[English](README.en.md) ｜ [逐幀記憶體筆記](docs/notes.zh-Hant.md)
+[中文](README_zh.md) | [Frame-by-frame memory notes (Chinese)](docs/notes.zh-Hant.md)
 
-2026 年 12 月流傳一支不到 90 秒破關的影片。這裡從影片畫面反推按鍵，在模擬器從開機開始重現，並逐指令追蹤原因。**全程只用兩支手把的按鍵，沒有修改記憶體。**
+In December 2026 a video circulated of the NES game being finished in under 90 seconds. This project recovers the button presses from the video, reproduces the run in an emulator from power-on, and traces the cause instruction by instruction. **It uses only button presses on two controllers. No memory is edited.**
 
-| 影片 | 內容 |
+| Video | Content |
 |---|---|
-| [ace_memory_zh.mp4](video/ace_memory_zh.mp4) | 64 格清單的即時狀態：有圖的格子顯示圖，其他顯示用途 |
-| [ace_overview_zh.mp4](video/ace_overview_zh.mp4) | 從開機到結局，含兩支手把、關鍵記憶體與字幕 |
-| [ace_memory_en.mp4](video/ace_memory_en.mp4) | 64 格版本的英文字幕 |
+| [ace_memory_en.mp4](video/ace_memory_en.mp4) | Live view of the 64-cell list: cells holding a picture show it, the others show their purpose |
+| [ace_memory_zh.mp4](video/ace_memory_zh.mp4) | The same with Chinese captions |
+| [ace_overview_zh.mp4](video/ace_overview_zh.mp4) | The whole run with controllers, key memory and Chinese captions |
 
-## 一句話
+## In short
 
-要更新的畫面太多，「待畫清單」滿出來，一張空白天空的圖蓋到「藤蔓數量」上；遊戲清除 37 條藤蔓時弄壞返回位址，CPU 跑去執行記憶體裡的座標，再由兩支手把決定跳去哪裡。
+Too many screen updates overflow the draw list, and a picture of blank sky lands on the vine counter. While erasing 37 vines the game damages a return address, so the CPU starts running coordinates stored in memory. The two controllers then decide where it goes.
 
-滿出來的**不是**敵人物件：敵人格有 6 格，在 2-1 最多只用到 5 格。
+What overflows is **not** the enemy slots: there are 6, and at most 5 are used in 2-1.
 
-## 1. 清單快滿了
+## 1. The list is almost full
 
-遊戲每一幀把要更新的畫面寫進 `$0300–$033F` 這 64 格：1 格記錄用量，63 格放內容。寫入時不檢查有沒有滿。
+Each frame the game queues screen updates in the 64 cells at `$0300-$033F`: one counter and 63 cells of content. It never checks whether the list is full.
 
-兩顆火球同時打倒四個敵人，四筆得分各 14 格，加上計時器 6 格，共 62 格。
+Two fireballs defeat four enemies on the same frame. Four awards of 14 cells each plus 6 for the timer make 62.
 
-![清單用了 62 格](images/1_zh.png)
+![62 cells used](images/1_en.png)
 
-## 2. 滿出來
+## 2. It overflows
 
-這時頂碎一塊磚，又寫入一筆。它的第二個位元組 `48` 落在 `$0340`，那是「清單 2 已用幾格」，遊戲因此以為清單 2 用了 72 格。
+Breaking a brick at that moment adds another entry. Its second byte, `48`, lands on `$0340`, the counter of list 2, so the game thinks 72 cells of list 2 are in use.
 
-![清單滿出來](images/2_zh.png)
+![The list overflows](images/2_en.png)
 
-## 3. 空白天空變成 36 條藤蔓
+## 3. Blank sky becomes 36 vines
 
-下一欄地圖（26 張圖）要寫進清單 2，起點錯了 72 格，蓋到別的資料上。落在 `$0398` 的是空白天空，編號 `24`；`$0398` 是藤蔓數量，十六進位 `24` 就是 36。
+The next column of the level, 26 pictures, should go into list 2. Its start is off by 72 cells, so it covers other data. The picture landing on `$0398` is blank sky, number `24`. `$0398` is the number of vines, and hex `24` is 36.
 
-這欄圖也沒有畫到螢幕上，所以之後會看到只剩一半的磚塊。
+The column never reaches the screen, which is why half-drawn blocks appear later.
 
-![整欄圖蓋在別的資料上](images/3_zh.png)
+![A level column over other data](images/3_en.png)
 
-## 4. 清除 37 條藤蔓，ACE 發生
+## 4. Erasing 37 vines: the ACE
 
-之後在特定時機撞金幣磚，金幣動畫的座標停在 `6C 4A 1F`。接著丟出火球，撞出一條真藤蔓，數量變 37。
+Coin blocks hit at the right times leave the coins' positions at `6C 4A 1F`. Mario then throws a fireball and hits out a real vine, making the count 37.
 
-1. 遊戲清除 37 條藤蔓，但表格只有 3 格，於是把後面的座標也當成藤蔓編號。
-2. 其中一格是火球的畫面 X，當時剛好是 `E7`。遊戲把 0 寫到 `$0110 + E7 = $01F7`。
-3. `$01F7` 是堆疊上的返回位址。`$B98F` 變成 `$008F`，CPU 回到 `$0090`，那裡是磚塊的座標，不是程式。
+1. The game erases 37 vines, but the table has 3 entries, so the positions stored after it are read as vine numbers.
+2. One of them is the fireball's screen X, exactly `E7` at that moment. The game writes 0 to `$0110 + E7 = $01F7`.
+3. `$01F7` is part of a return address on the stack. `$B98F` becomes `$008F`, and the CPU returns to `$0090`, which holds block positions, not code.
 
-![返回位址被改壞](images/4_zh.png)
+![The damaged return address](images/4_en.png)
 
-## 5. 兩支手把決定跳去哪裡
+## 5. The controllers choose the destination
 
 ```
-$0090: 50 07      往前跳到 $0099
-$0099: 6C 4A 1F   JMP ($1F4A)   ; $1F4A 存的是兩支手把正在按的鍵
+$0090: 50 07      BVC $0099
+$0099: 6C 4A 1F   JMP ($1F4A)   ; $1F4A mirrors $074A/$074B: the buttons held on both controllers
 ```
 
-| | 1P | 2P | 跳到 | 結果 |
+| | Controller 1 | Controller 2 | Jumps to | Result |
 |---|---|---|---|---|
-| 第一次 (TIME 350) | A + Select = `A0` | A + 左 = `82` | `$82A0`，標題畫面的選關程式 | 世界變成 8 |
-| 第二次 (TIME 346) | A + B + Select + 右 = `E1` | A + 左 = `82` | `$82E1`，讓遊戲模式加 1 | 模式變成勝利 |
+| First (TIME 350) | A + Select = `A0` | A + Left = `82` | `$82A0`, the title screen's world select | World 8 |
+| Second (TIME 346) | A + B + Select + Right = `E1` | A + Left = `82` | `$82E1`, which adds 1 to the game mode | Victory mode |
 
-第二次跳躍的原因不同：第一次清除時也弄壞了地圖資料的位置，遊戲把記憶體當成地圖讀，讀到殘留的得分座標 `1D DD`，算出不存在的物件編號，跳進火球的碰撞框。那些數值剛好是 `JMP $0099`，又回到同一條手把指令。
+The second jump has a different cause. The first erasing also damaged the pointer to the level data, so the game reads RAM as level data. Leftover score positions, `1D DD`, decode to an object number that does not exist, which sends the CPU into the fireball's hitbox. Those values happen to be `JMP $0099`, leading back to the same controller instruction.
 
-世界是 8，模式是勝利，遊戲就播放完整結局。
+With World 8 and victory mode set, the game plays its full ending.
 
-## 驗證
+## Verification
 
-| 項目 | 結果 |
+| Check | Result |
 |---|---|
-| 與 60 fps 影片逐格比對 | 7,134 格中 7,055 格相同（像素 RGB 差總和 150 以內算相同；略過最底 8 條線，容許 ±1 幀） |
-| 自寫核心、BizHawk NesHawk、BizHawk QuickerNES | 都在第 5313 幀變成世界 8、第 5533 幀進入勝利模式 |
-| 不按 2P，或多丟一顆火球 | 不會成功 |
-| 實機 | 沒有測 |
+| Frame-by-frame comparison with the 60 fps video | 7,055 of 7,134 frames identical (pixels within a summed RGB difference of 150 count as equal; bottom 8 lines ignored, ±1 frame allowed) |
+| Own emulator core, BizHawk NesHawk, BizHawk QuickerNES | All reach World 8 on frame 5313 and victory mode on frame 5533 |
+| Controller 2 not pressed, or one extra fireball thrown | The trick fails |
+| Real console | Not tested |
 
-- 從可以操作算起 88.8 秒進入結局；從開機算是 92.1 秒。
-- 按鍵是反推的，不是原作者的檔案。1-1 和 1-2 與 [TASVideos #1715](https://tasvideos.org/1715M) 相同，直到 1-2 的傳送區。
-- 沒有確認：原作者是誰、是不是由 AI 找到，以及中途暫停約 0.7 秒的用途。
-- 相關公開分析：[Kan18/smb1](https://github.com/Kan18/smb1/blob/main/docs/memory-corruption.md)。
+- The ending starts 88.8 seconds after Mario can first be controlled, or 92.1 seconds after power-on.
+- The inputs are recovered, not the original author's file. Worlds 1-1 and 1-2 match [TASVideos #1715](https://tasvideos.org/1715M) up to the warp zone.
+- Not confirmed: who made the original run, whether an AI found it, and why it pauses for about 0.7 seconds.
+- Related public analysis: [Kan18/smb1](https://github.com/Kan18/smb1/blob/main/docs/memory-corruption.md).
 
-## 重跑
+## Run it yourself
 
-需要自備 ROM（World 版，PRG+CHR MD5 `8e3630186e35d477231bf8fd50e54cdd`），這裡不提供。
+You need your own ROM (World version, PRG+CHR MD5 `8e3630186e35d477231bf8fd50e54cdd`). It is not included.
 
 ```sh
 export SMB1_ROM=/path/to/smb1.nes
 gcc -O3 -march=native -w -shared -fPIC -o emu/libnes.so emu/lib.c
-python3 scripts/control.py                      # 重現與對照組 (numpy、pillow)
+python3 scripts/control.py                      # the run and control experiments (numpy, pillow)
 gcc -O2 -w -o emu/trace emu/trace.c
-./emu/trace "$SMB1_ROM" data/final.txt 5312 5313   # 逐指令看第一次跳躍；第二次是 5533
+./emu/trace "$SMB1_ROM" data/final.txt 5312 5313   # the first jump; use 5533 for the second
 ```
 
-`data/reconstructed.fm2` 是同樣的按鍵，還沒有在 FCEUX 實際開過。
+`data/reconstructed.fm2` holds the same inputs. It has not been opened in FCEUX.
 
-《超級瑪利歐兄弟》是任天堂的作品。本專案與任天堂無關。
+Super Mario Bros. is a work of Nintendo. This project is not affiliated with Nintendo.
