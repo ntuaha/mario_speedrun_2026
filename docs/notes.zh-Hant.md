@@ -20,7 +20,7 @@
 | 自寫核心 `emu/nes.h` | 4 支公開 TAS 都從開機播到 8-4 結局 |
 | BizHawk NesHawk | 同樣在第 5313 幀變 8-1、第 5533 幀進結局，並攔到相同的執行位址 (`data/neshawk_verify.log`) |
 | BizHawk QuickerNES | 時刻相同 (`data/quickernes_verify.log`；此核心沒有攔執行位址) |
-| 實機 | 沒有測 |
+| 真正的紅白機 | 還沒有測試，目前只在模擬器上驗證過 |
 
 按鍵是**從影片反推**的 (`data/final.txt`、`data/reconstructed.fm2`)，不是作者的原檔。看不見的次像素位置可能與原檔略有不同；FM2 沒有在 FCEUX 實際開過。
 

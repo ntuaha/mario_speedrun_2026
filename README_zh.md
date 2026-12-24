@@ -8,9 +8,9 @@
 
 | 影片 | 內容 |
 |---|---|
-| [ace_memory_zh.mp4](video/ace_memory_zh.mp4) | 64 格清單的即時狀態：有圖的格子顯示圖，其他顯示用途 |
+| [ace_explained_zh.mp4](video/ace_explained_zh.mp4) | 建議先看這支。遊戲在關鍵處暫停，用方框和箭頭標出畫面物件對應哪一格記憶體，以及 CPU 讀到哪裡、跳去哪裡 |
 | [ace_overview_zh.mp4](video/ace_overview_zh.mp4) | 從開機到結局，含兩支手把、關鍵記憶體與字幕 |
-| [ace_memory_en.mp4](video/ace_memory_en.mp4) | 64 格版本的英文字幕 |
+| [ace_explained_en.mp4](video/ace_explained_en.mp4) | 講解動畫的英文版 |
 
 ## 一句話
 
@@ -168,7 +168,7 @@ gcc -O2 -w -o emu/proof emu/proof.c
 | 與 60 fps 影片逐格比對 | 7,134 格中 7,055 格相同（像素 RGB 差總和 150 以內算相同；略過最底 8 條線，容許 ±1 幀） |
 | 自寫核心、BizHawk NesHawk、BizHawk QuickerNES | 都在第 5313 幀變成世界 8、第 5533 幀進入勝利模式 |
 | 不按 2P，或多丟一顆火球 | 不會成功 |
-| 實機 | 沒有測 |
+| 真正的紅白機 | 還沒有測試，目前只在模擬器上驗證過 |
 
 - 從可以操作算起 88.8 秒進入結局；從開機算是 92.1 秒。
 - 按鍵是反推的，不是原作者的檔案。1-1 和 1-2 與 [TASVideos #1715](https://tasvideos.org/1715M) 相同，直到 1-2 的傳送區。

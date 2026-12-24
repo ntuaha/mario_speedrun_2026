@@ -8,8 +8,8 @@ In December 2026 a video circulated of the NES game being finished in under 90 s
 
 | Video | Content |
 |---|---|
-| [ace_memory_en.mp4](video/ace_memory_en.mp4) | Live view of the 64-cell list: cells holding a picture show it, the others show their purpose |
-| [ace_memory_zh.mp4](video/ace_memory_zh.mp4) | The same with Chinese captions |
+| [ace_explained_en.mp4](video/ace_explained_en.mp4) | Start here. The game pauses at each key moment; boxes and arrows link what is on screen to its memory cell and show where the CPU reads and jumps |
+| [ace_explained_zh.mp4](video/ace_explained_zh.mp4) | The same with Chinese captions |
 | [ace_overview_zh.mp4](video/ace_overview_zh.mp4) | The whole run with controllers, key memory and Chinese captions |
 
 ## In short
@@ -168,7 +168,7 @@ gcc -O2 -w -o emu/proof emu/proof.c
 | Frame-by-frame comparison with the 60 fps video | 7,055 of 7,134 frames identical (pixels within a summed RGB difference of 150 count as equal; bottom 8 lines ignored, ±1 frame allowed) |
 | Own emulator core, BizHawk NesHawk, BizHawk QuickerNES | All reach World 8 on frame 5313 and victory mode on frame 5533 |
 | Controller 2 not pressed, or one extra fireball thrown | The trick fails |
-| Real console | Not tested |
+| Real NES console | Not tested yet. Verified only in emulators |
 
 - The ending starts 88.8 seconds after Mario can first be controlled, or 92.1 seconds after power-on.
 - The inputs are recovered, not the original author's file. Worlds 1-1 and 1-2 match [TASVideos #1715](https://tasvideos.org/1715M) up to the warp zone.
