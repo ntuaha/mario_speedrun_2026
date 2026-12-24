@@ -1,0 +1,11 @@
+*.nes
+*.fds
+*.so
+__pycache__/
+.venv/
+*.npy
+*.raw
+emu/trace
+emu/play
+emu/chain
+emu/match
