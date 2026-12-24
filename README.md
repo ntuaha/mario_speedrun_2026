@@ -4,6 +4,8 @@
 
 In December 2026 a video circulated of the NES game being finished in under 90 seconds. This project recovers the button presses from the video, reproduces the run in an emulator from power-on, and traces the cause instruction by instruction. **It uses only button presses on two controllers. No memory is edited.**
 
+> **Source.** The mechanism of the first jump was described first in [Kan18/smb1, "Memory corruption"](https://github.com/Kan18/smb1/blob/main/docs/memory-corruption.md). We had read it before starting. This project adds the recovered inputs, the exact trigger, and the second jump, without which this run does not reach the ending. See [the comparison](#compared-with-kan18s-description).
+
 | Video | Content |
 |---|---|
 | [ace_memory_en.mp4](video/ace_memory_en.mp4) | Live view of the 64-cell list: cells holding a picture show it, the others show their purpose |
@@ -64,6 +66,46 @@ The second jump has a different cause. The first erasing also damaged the pointe
 
 With World 8 and victory mode set, the game plays its full ending.
 
+## Compared with Kan18's description
+
+[The document](https://github.com/Kan18/smb1/blob/main/docs/memory-corruption.md) explains the overflow, the 36 vines, the return to `$0090` and the first controller jump to World 8. Our trace agrees with all of that. It includes no input file, and it describes the ending of its run differently from what we find in this video:
+
+| | Kan18's document | This video, as reproduced here |
+|---|---|---|
+| Erased return address | "One of them erases the high byte" | The one that does it is the fireball's screen X, `E7` |
+| Coin instruction | `6C 4A 17` | `6C 4A 1F` (same effect: both read the controllers) |
+| Controller 2 | "using one frame of controller 2" | Needed twice: frame 5312 and again at 5530-5533 |
+| Reaching the ending | Score numbers are read "as an axe, he touches it in 2-1" | The score numbers `1D DD` cause a second controller jump, which sets victory mode |
+| Frame of the ending | 5,797 | 5,533 |
+
+The document says two such runs exist, so it may describe a different version. We have not seen that run's inputs.
+
+**The first jump alone is not enough here.** With the second set of presses removed from our inputs, the game stays in World 8 and never enters the ending.
+
+### Check it in the FM2
+
+The presses are in [`data/reconstructed.fm2`](data/reconstructed.fm2). Rows count from 0, and row *n* is on line *n* + 13 of the file. The columns are `RLDUTSBA` (T = Start, S = Select) for controller 1, then controller 2.
+
+| Row | Line | FM2 | What it does |
+|---|---|---|---|
+| 4745, 4747 | 4758, 4760 | `\|0\|RL....B.\|........\|\|`, `\|0\|.L....B.\|........\|\|` | Two fireballs that defeat four enemies together |
+| 4753 | 4766 | `\|0\|.......A\|........\|\|` | Jump that breaks the brick and overflows the list |
+| 5307 | 5320 | `\|0\|.......A\|........\|\|` | Jump into the vine block |
+| **5312** | 5325 | `\|0\|.....S.A\|.L.....A\|\|` | First jump: `$82A0`, World 8 |
+| **5530-5533** | 5543-5546 | `\|0\|R....SBA\|.L.....A\|\|` | Second jump: `$82E1`, victory mode |
+
+| Change to the FM2 | Result |
+|---|---|
+| None | World 8 on frame 5313, victory mode on 5533 |
+| Row 5312 without controller 2 | Stays in World 2 |
+| Rows 5530-5533 without controller 2 | Stays in World 8, no ending |
+| Rows 5530-5533 with no buttons | World 8, then the CPU crashes |
+
+```sh
+gcc -O3 -march=native -w -o emu/play emu/play.c
+./emu/play "$SMB1_ROM" data/reconstructed.fm2 2   # set SMB1_ROM first, see below
+```
+
 ## Verification
 
 | Check | Result |
@@ -76,7 +118,6 @@ With World 8 and victory mode set, the game plays its full ending.
 - The ending starts 88.8 seconds after Mario can first be controlled, or 92.1 seconds after power-on.
 - The inputs are recovered, not the original author's file. Worlds 1-1 and 1-2 match [TASVideos #1715](https://tasvideos.org/1715M) up to the warp zone.
 - Not confirmed: who made the original run, whether an AI found it, and why it pauses for about 0.7 seconds.
-- Related public analysis: [Kan18/smb1](https://github.com/Kan18/smb1/blob/main/docs/memory-corruption.md).
 
 ## Run it yourself
 
