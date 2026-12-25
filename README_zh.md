@@ -15,9 +15,9 @@
 | 影片 | 內容 |
 |---|---|
 | [smb_2-1_ace_uncut.mp4](video/smb_2-1_ace_uncut.mp4) | **直接看破關**（1 分 56 秒）：無剪輯，只有遊戲畫面和聲音，從開機到結局原速播完。這是在模擬器重播按鍵檔，不是真人遊玩 |
-| [smb_ace_lesson_zh.mp4](video/smb_ace_lesson_zh.mp4) | 完整課程（22 分 50 秒），順序和這篇文章相同，不需要程式背景。遊戲會在關鍵處暫停，並一直標出 CPU 走到哪裡、計劃做到第幾步 |
+| [smb_ace_lesson_zh.mp4](video/smb_ace_lesson_zh.mp4) | 完整課程（25 分 56 秒，有 AI 語音旁白），順序和這篇文章相同，不需要程式背景。遊戲會在關鍵處暫停，並一直標出 CPU 走到哪裡、計劃做到第幾步 |
 | [smb_ace_lesson_en.mp4](video/smb_ace_lesson_en.mp4) | 英文版 |
-| [ace_explained_zh.mp4](video/ace_explained_zh.mp4)、[英文版](video/ace_explained_en.mp4) | 短版講解（8 分 1 秒），只講 ACE 發生的過程 |
+| [ace_explained_zh.mp4](video/ace_explained_zh.mp4)、[英文版](video/ace_explained_en.mp4) | 短版講解（9 分 8 秒，有旁白），只講 ACE 發生的過程 |
 | [ace_overview_zh.mp4](video/ace_overview_zh.mp4) | 從開機到結局，加上兩支手把與關鍵記憶體 |
 
 **目錄**：[1 遊戲怎麼運作](#1-遊戲怎麼運作) ｜ [2 看一次正常的 1-1](#2-看一次正常的-1-1) ｜ [3 發展史](#3-發展史) ｜ [4 ACE 的計劃](#4-ace-的計劃) ｜ [5 實際執行](#5-實際執行) ｜ [6 還能做什麼](#6-有了-ace-還能做什麼) ｜ [7 怎麼反推按鍵](#7-怎麼從影片反推按鍵) ｜ [證據與重跑](#操作步驟)
@@ -525,6 +525,8 @@ gcc -O2 -w -o emu/writers emu/writers.c && ./emu/writers "$SMB1_ROM" data/demo11
 gcc -O3 -w -o emu/levels emu/levels.c && ./emu/levels "$SMB1_ROM" > levels.txt && python3 scripts/why21.py levels.txt
 # 65,536 種按法
 gcc -O3 -march=native -fopenmp -w -o emu/weird emu/weird.c && ./emu/weird "$SMB1_ROM" data/final.txt 5312 240 > weird.tsv && python3 scripts/targets.py weird.tsv
+# 旁白 (需要 qwen-tts、faster-whisper、pypinyin、opencc-python-reimplemented 和顯卡)：先用 NARRATION_LIST=檔案 列出字幕，
+# 再用 scripts/spoken.py、scripts/tts.py 產生聲音，最後用 NARRATION=資料夾 算圖
 # 第二次 JMP 有哪些位址可以
 gcc -O3 -march=native -fopenmp -w -o emu/second emu/second.c && ./emu/second "$SMB1_ROM" data/final.txt
 # 中途的暫停有什麼用

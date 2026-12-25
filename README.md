@@ -15,9 +15,9 @@ Made with AI assistance: Claude Code, directed by ntuaha, helped write the tools
 | Video | Content |
 |---|---|
 | [smb_2-1_ace_uncut.mp4](video/smb_2-1_ace_uncut.mp4) | **Just watch the run** (1:56): uncut, game picture and sound only, from power-on to the ending at normal speed. It is an input file replayed in an emulator, not a person playing |
-| [smb_ace_lesson_en.mp4](video/smb_ace_lesson_en.mp4) | The full lesson (22:50), in the same order as this page. No programming background needed. The game pauses at each key moment, and the screen always shows where the CPU is and which step of the plan has been reached |
+| [smb_ace_lesson_en.mp4](video/smb_ace_lesson_en.mp4) | The full lesson (29:32), narrated by an AI-generated voice, in the same order as this page. No programming background needed. The game pauses at each key moment, and the screen always shows where the CPU is and which step of the plan has been reached |
 | [smb_ace_lesson_zh.mp4](video/smb_ace_lesson_zh.mp4) | The same in Chinese |
-| [ace_explained_en.mp4](video/ace_explained_en.mp4), [Chinese](video/ace_explained_zh.mp4) | The short explainer (8:01), covering only how the ACE happens |
+| [ace_explained_en.mp4](video/ace_explained_en.mp4), [Chinese](video/ace_explained_zh.mp4) | The short explainer (11:01), narrated, covering only how the ACE happens |
 | [ace_overview_zh.mp4](video/ace_overview_zh.mp4) | The run from power-on to the ending, with controllers and key memory shown (Chinese captions) |
 
 **Contents**: [1 How the game works](#1-how-the-game-works) | [2 A normal World 1-1](#2-a-normal-world-1-1) | [3 History](#3-history) | [4 The plan](#4-the-ace-plan) | [5 The run](#5-the-run) | [6 What else](#6-what-else-could-ace-do) | [7 Finding the inputs](#7-recovering-the-inputs-from-the-video) | [Evidence and rerun](#how-it-is-played)
@@ -525,6 +525,8 @@ gcc -O2 -w -o emu/writers emu/writers.c && ./emu/writers "$SMB1_ROM" data/demo11
 gcc -O3 -w -o emu/levels emu/levels.c && ./emu/levels "$SMB1_ROM" > levels.txt && python3 scripts/why21.py levels.txt
 # all 65,536 button pairs
 gcc -O3 -march=native -fopenmp -w -o emu/weird emu/weird.c && ./emu/weird "$SMB1_ROM" data/final.txt 5312 240 > weird.tsv && python3 scripts/targets.py weird.tsv
+# narration (needs qwen-tts, faster-whisper, pypinyin, opencc-python-reimplemented and a GPU): list the captions with NARRATION_LIST=file,
+# turn them into speech with scripts/spoken.py and scripts/tts.py, then render with NARRATION=folder
 # which addresses work for the second JMP
 gcc -O3 -march=native -fopenmp -w -o emu/second emu/second.c && ./emu/second "$SMB1_ROM" data/final.txt
 # what the pause does

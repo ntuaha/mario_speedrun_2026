@@ -58,13 +58,16 @@ class Out:                         # 影格與聲音一起記錄；靜止畫面�
             while j < len(s.tl) and s.tl[j][1] and s.tl[j][1][0] == src[0] and s.tl[j][1][1] == src[1] + nf: tot += s.tl[j][0]; nf += s.tl[j][1][2]; j += 1
             if src[0] not in W_: w = wave.open(f"{SND}/{src[0]}.wav"); assert w.getframerate() == sr and w.getnchannels() == 2; W_[src[0]] = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, 2).astype(np.float32)
             A = W_[src[0]]; q = sr / 60.0988139; N = tot * o; t = np.clip(np.linspace((src[1] - 1) * q, (src[1] - 1 + nf) * q, N), 0, len(A) - 2); b = t.astype(int); u = (t - b)[:, None]; g = A[b] * (1 - u) + A[b + 1] * u; e = min(400, N // 2); r = np.linspace(0, 1, e)[:, None]; g[:e] *= r; g[-e:] *= r[::-1]; buf.append(g); i = j
-        x = np.clip(np.concatenate(buf) * 2.2, -32000, 32000).astype(np.int16); z = wave.open(OUT + ".wav", "wb"); z.setnchannels(2); z.setsampwidth(2); z.setframerate(sr); z.writeframes(x.tobytes()); z.close()
+        x = np.clip(np.concatenate(buf) * 2.2, -32000, 32000).astype(np.int16); x = N_.mix(x, sr); N_.save(OUT + ".json"); z = wave.open(OUT + ".wav", "wb"); z.setnchannels(2); z.setsampwidth(2); z.setframerate(sr); z.writeframes(x.tobytes()); z.close()
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", OUT + ".v.mp4", "-i", OUT + ".wav", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", OUT], check=True); print("秒", s.n / FPS)
 V = Out()
+from narrate import Narrator
+N_ = Narrator("zh" if Z else "en", FPS)
+def hold(text, sec): return max(round(sec * FPS), N_.say(text, V.n))      # 停格至少到旁白念完
 def slide(ch, title, steps, bg=()):
     els = list(bg)
     for sec, kind, z, e, new in steps:
-        els += new; im = Image.new("RGB", (W, Ht), "#ffffff"); d = ImageDraw.Draw(im); [f(d, im) for f in els]; head(im, ch, title); foot(im, ch, T(z, e), kind); V.put(im, round(sec * FPS))
+        els += new; im = Image.new("RGB", (W, Ht), "#ffffff"); d = ImageDraw.Draw(im); [f(d, im) for f in els]; head(im, ch, title); foot(im, ch, T(z, e), kind); V.put(im, hold(T(z, e), sec))
 def table(x, y, cols, rows, hdr, size=23, rh=58, fills=None):     # 回傳: 表頭, 各列
     X = [x]; [X.append(X[-1] + c) for c in cols]
     def line(k, cells, hd=False, fill=None):
@@ -214,6 +217,7 @@ def demo():
     for f in range(2, 957):
         FR[:] = 0; BI[:] = 0; L.L_prof(n.b, *D[f], FR.ctypes.data_as(C.c_void_p), BI.ctypes.data_as(C.c_void_p)); r = n.ram.copy(); cur = next((T(z, e) for a, z, e in CAP if a == f), cur)
         if f < 217: prev = r; continue
+        if cur: N_.say(cur, V.n)
         for a, *_ in VAR:
             if prev is not None and r[a] != prev[a]: hot[a] = f
         def compose(cap, kind, focus, code, why):
@@ -224,7 +228,7 @@ def demo():
             if code: tx(d, 1440, 700, T("CPU 執行的指令", "The instruction"), 24, RED, True); tx(d, 1440, 742, T("位址 ", "at ") + code[0], 26, INK, True); code[1] and hexs(1440, 786, code[1])(d, im); [tx(d, 1440, 850 + i * 38, s, 25, w=440) for i, s in enumerate(why or [])]
             else: tx(d, 1440, 700, T("CPU 正常執行", "Running normally"), 24, INK, True); [tx(d, 1440, 750 + i * 38, s, 23, MID, w=440) for i, s in enumerate(T(["暫停時會在這裡列出", "是哪條指令改了數字"], ["When paused, this shows which", "instruction changed the number"]))]
             head(im, 1, T("看一次正常的 1-1：每個動作都是改數字", "A normal World 1-1: every action changes a number")); foot(im, 1, cap, kind); return im
-        for kind, sec, z, e, fo, code, why in B_.get(f, []): V.put(compose(T(z, e), kind, fo, code, why), round(sec * FPS))
+        for kind, sec, z, e, fo, code, why in B_.get(f, []): V.put(compose(T(z, e), kind, fo, code, why), hold(T(z, e), sec))
         slow = 2 if 397 <= f <= 420 or 552 <= f <= 566 or 646 <= f <= 656 or 804 <= f <= 812 else 0
         if slow: V.put(compose(cur, "play", [], None, None), slow // 2 * 2 if not PREV else 1, ("x", 0, 1) if PREV else None)
         else:
@@ -281,14 +285,15 @@ def weird():
             d.rounded_rectangle((1060, 535, 1886, 740), 10, fill=SOFT, outline=INK, width=3); tx(d, 1080, 547, T("那裡的程式做了什麼", "What the code there does"), 24, INK, True); [tx(d, 1080, 592 + i * 44, s, 28, w=790) for i, s in enumerate(why)]
             d.rounded_rectangle((1060, 765, 1886, 835), 10, fill=Y if ok else "#ffffff", outline=INK, width=3); tx(d, 1080, 780, T("一般手把按得出來（但只有 1 幀的時間）", "possible on a normal pad (in a 1-frame window)") if ok else T("要同時按左和右，一般手把做不到", "needs Left + Right together: not possible on a normal pad"), 27, INK, True, w=790); tx(d, 1060, 856, T(f"世界 {int(n.ram[0x75f]) + 1}　全程沒有改記憶體", f"World {int(n.ram[0x75f]) + 1}   no memory was edited"), 26, MID)
             head(im, 4, T("挑戰：不可能的畫面", "Challenge: impossible scenes")); foot(im, 4, cap, kind); return im
-        V.put(compose(0, T(f"第一次 JMP 前一刻。這次改按 {BTN(a)}，2P 按 {BTN(b)}", f"Just before the first JMP. This time P1 holds {BTN(a)}, P2 {BTN(b)}"), "info"), round(6 * FPS)); cap = T("只有這一幀的按鍵不同，之後遊戲自己跑", "Only this frame's buttons differ; the game carries on by itself"); tick = 0
+        c0 = T(f"第一次 JMP 前一刻。這次改按 {BTN(a)}，2P 按 {BTN(b)}", f"Just before the first JMP. This time P1 holds {BTN(a)}, P2 {BTN(b)}"); V.put(compose(0, c0, "info"), hold(T(f"場景 {k + 1}，{title}。1P 按 {BTN(a)}，2P 按 {BTN(b)}。", f"Scene {k + 1}: {title}. P1 holds {BTN(a)}, P2 holds {BTN(b)}."), 6)); cap = T("只有這一幀的按鍵不同，之後遊戲自己跑", "Only this frame's buttons differ; the game carries on by itself"); tick = 0
+        N_.say("".join(why) if Z else " ".join(why), V.n)
         for f in range(5312, 5605):
             n.frame(*m[f]); tick += 1
             if PREV:
                 if f == 5570: V.put(compose(1, cap, "play"), 30)
             elif tick & 1: V.put(compose(1, cap, "play"), 1, (nm, f, 1))
             else: V.tl.append((0, (nm, f, 1)))
-        V.put(compose(1, cap, "play"), 24) if not PREV else None
+        V.put(compose(1, cap, "play"), max(24, N_.left(V.n))) if not PREV else None
 
 def ch6():
     slide(5, T("如果有了 ACE，還能做什麼", "With ACE, what else is possible?"), [

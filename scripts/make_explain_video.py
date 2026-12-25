@@ -153,6 +153,7 @@ def comp(L_, Gr, c): im = Image.new("RGB", (W, Ht), "#ffffff"); im.paste(L_, (0,
 if __name__ == "__main__":
     q = Nes(); [q.frame(*m[i]) for i in range(2, 5192)]; load_icons(q); n = Nes(); FR = np.zeros(6, np.int32); BI = np.zeros(384, np.uint8); cur = ""; tl = []; keep = None; tick = 0; pr = None; C1, C2 = T("清單裡有什麼", "What is queued"), T("怎麼算", "The numbers"); marks = []; tot = 0
     if not PREV: ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{Ht}", "-r", str(FPS), "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-profile:v", "high", "-level", "4.0", "-preset", "medium", "-crf", "24", "-g", "300", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", OUT + ".v.mp4"], stdin=subprocess.PIPE)
+    from narrate import Narrator; NV = Narrator("zh" if Z else "en", FPS); said = ""
     for f in range(2, 6986):
         S = {"k0": n.snap(*m[f], 0xc998, 0x05)} if f == 5313 else {"k0": n.snap(*m[f], 0x4c9)} if f == 5533 else {}
         FR[:] = 0; BI[:] = 0; rx = L.L_prof(n.b, *m[f], FR.ctypes.data_as(C.c_void_p), BI.ctypes.data_as(C.c_void_p))
@@ -166,7 +167,7 @@ if __name__ == "__main__":
             for j, (sec, kind, z, e, new, op) in enumerate(beats(f, S, rr)):
                 if op.get("clear"): live = []
                 for a, v in op.get("set", {}).items(): rr[a] = v
-                calc, rom, gf = op.get("calc", calc), op.get("rom", rom), op.get("gf", gf); pc = next((f"${y[1][1]:04X}" for y in new if y[0] == "box" and y[2] == HERE and y[1][0] == "c"), pc) if rom is None else ROML[rom][0] if rom >= 0 else PCS.get((f, j)); N = max(1, round(sec * FPS)); marks.append((f, j, tot, z)); tot += N
+                calc, rom, gf = op.get("calc", calc), op.get("rom", rom), op.get("gf", gf); pc = next((f"${y[1][1]:04X}" for y in new if y[0] == "box" and y[2] == HERE and y[1][0] == "c"), pc) if rom is None else ROML[rom][0] if rom >= 0 else PCS.get((f, j)); N = max(1, round(sec * FPS), NV.say(T(z, e), tot)); marks.append((f, j, tot, z)); tot += N
                 def base(u):
                     x = rr.copy()
                     if f == 4760: x[0x389:u] = keep[0x389:u]; x[0x340] = 0x48
@@ -186,7 +187,8 @@ if __name__ == "__main__":
                 for q in range(N - an): ff.stdin.write(raw)
                 tl.append((f, N, True)); live += new
             pr = r; continue
-        pr = r; k2 = SLOW(f) if f < 6985 else 240
+        if cur != said: NV.say(cur, tot); said = cur
+        pr = r; k2 = SLOW(f) if f < 6985 else 240 + 2 * NV.left(tot)
         if k2 == 1: tick += 1; k2 = tick & 1; sil = False
         else: k2 //= 2; sil = True
         tl.append((f, k2, sil)); tot += k2
@@ -204,7 +206,7 @@ if __name__ == "__main__":
         N = sum(x[1] for x in tl[i:j]) * o
         if N: t = np.clip(np.linspace(0, (j - i) * spf, N) + (tl[i][0] - 1) * spf, 0, len(A) - 2); b = t.astype(int); q = (t - b)[:, None]; seg = A[b] * (1 - q) + A[b + 1] * q; e = min(400, len(seg) // 2); ramp = np.linspace(0, 1, e)[:, None]; seg[:e] *= ramp; seg[-e:] *= ramp[::-1]; buf.append(seg)
         i = j
-    x = np.clip(np.concatenate(buf) * 2.2, -32000, 32000).astype(np.int16); z = wave.open(OUT + ".wav", "wb"); z.setnchannels(A.shape[1]); z.setsampwidth(2); z.setframerate(sr); z.writeframes(x.tobytes()); z.close()
+    x = np.clip(np.concatenate(buf) * 2.2, -32000, 32000).astype(np.int16); x = NV.mix(x, sr); NV.save(OUT + ".json"); z = wave.open(OUT + ".wav", "wb"); z.setnchannels(A.shape[1]); z.setsampwidth(2); z.setframerate(sr); z.writeframes(x.tobytes()); z.close()
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", OUT + ".v.mp4", "-i", OUT + ".wav", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", OUT], check=True)
     for f, j, t, z in marks:
         if j == 0 or "ACE" in z: print(f, j, round(t / FPS, 1), z[:24])
