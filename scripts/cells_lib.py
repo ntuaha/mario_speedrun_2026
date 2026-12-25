@@ -121,7 +121,7 @@ def cpubox(d, rom, pc, cpu):        # 左下: CPU 現在在哪裡。暫停時列
             d.text((32, y + 5), ad, font=F(18, True, True), fill="#ffffff" if k == rom else INK); d.text((110, y + 2), t, font=fit(d, t, 230, 19), fill="#ffffff" if k == rom else INK)
         t = (pc or "$8057") + " " + (T("資料區！", "DATA AREA!") if rom is None else T("等下一幀", "waiting") if (pc or "$8057") == "$8057" else T("程式區", "program"))
     w = d.textlength(t, font=F(18, True)); d.rounded_rectangle((402 - w, 710, 414, 736), 5, fill=RED); d.text((408 - w, 709), t, font=F(18, True), fill="#ffffff")
-PLAN = [(4461, "變大、拿火焰花", "get the fire flower"), (4756, "同時打倒四個敵人", "four enemies at once"), (4758, "清單滿出來", "overflow the list"), (4760, "藤蔓變成 36 條", "36 vines"), (5000, "留下 1D DD", "leave 1D DD"), (5191, "擺好 6C 4A 1F", "place 6C 4A 1F"), (5313, "第一次跳：世界 8", "jump 1: World 8"), (5533, "第二次跳：結局", "jump 2: the ending")]
+PLAN = [(4461, "變大、拿火焰花", "get the fire flower"), (4756, "同時打倒四個敵人", "four enemies at once"), (4758, "清單滿出來", "overflow the list"), (4760, "藤蔓變成 36 條", "36 vines"), (5000, "留下 1D DD", "leave 1D DD"), (5191, "擺好 6C 4A 1F", "place 6C 4A 1F"), (5313, "第一次 JMP：世界 8", "JMP 1: World 8"), (5533, "第二次 JMP：結局", "JMP 2: the ending")]
 def plan(d, f, y=964):              # 計劃進度條
     cur = next((k for k, x in enumerate(PLAN) if f <= x[0]), 8); x = 28; w = (W - 56 - 7 * 6) / 8
     for k, (a, z, e) in enumerate(PLAN):
