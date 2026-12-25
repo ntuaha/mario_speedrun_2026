@@ -94,31 +94,49 @@ def pad(d, x, y, v, name):
     for b, px, t in ((32, 120, "SELECT"), (16, 173, "START")): d.rounded_rectangle((x + px, y + 57, x + px + 44, y + 75), 9, fill=on(b)); d.text((x + px + 22 - d.textlength(t, font=F(11)) / 2, y + 35), t, font=F(11), fill="#ffffff")
     for b, px, t in ((64, 230, "B"), (128, 276, "A")): d.ellipse((x + px, y + 37, x + px + 37, y + 74), fill=on(b)); d.text((x + px + 18 - d.textlength(t, font=F(20, True)) / 2, y + 40), t, font=F(20, True), fill=INK if v & b else "#ffffff")
 ROML = [("$88FD", T("把地圖的圖寫進清單", "queue level pictures")), ("$B98A", T("清除藤蔓", "erase vines")), ("$9508", T("讀取地圖", "read the level")), ("$82A0", T("選擇世界", "choose the world")), ("$82E1", T("遊戲模式 + 1", "game mode + 1"))]
-def left(g, r, p, f, title, lines, rom=-1):     # rom: 程式區目前執行的列；-1 一般；None = CPU 不在程式區
+def left(g, r, p, f, title, lines, rom=-1, pc=None, cpu=None):     # rom: 程式區目前執行的列；-1 一般；None = CPU 不在程式區
     im = Image.new("RGB", (850, PH), "#ffffff"); d = ImageDraw.Draw(im); im.paste(g, (16, 12)); ptr = int(r[0xe7]) | int(r[0xe8]) << 8; u = int(r[0x300]); y = 12
     for nm, val, hot in ((T("清單 1 用量", "list 1 used"), f"{u} / 63", u > 63), (T("藤蔓數", "vines"), str(int(r[0x398])), f >= 4760 and r[0x398] > 3), (T("地圖指標", "level pointer"), f"${ptr:04X}", ptr < 0x8000), (T("世界", "world"), str(int(r[0x75f]) + 1), r[0x75f] == 7), (T("模式", "mode"), (T("遊戲中", "playing"), T("勝利", "victory"))[int(r[0x770]) - 1] if r[0x770] else "", r[0x770] == 2)):
         d.rectangle((670, y, 836, y + 98), fill=Y if hot else SOFT); d.text((680, y + 8), nm, font=F(19), fill=INK if hot else MID); d.text((680, y + 38), val, font=F(34 if len(val) < 8 else 30, True), fill=INK); y += 107
     pad(d, 16, 546, p[0], T("1P 手把", "Player 1")); pad(d, 511, 546, p[1], T("2P 手把", "Player 2"))
-    d.rectangle((16, 706, 420, 952), fill="#fbe9e7" if rom is not None else SOFT, outline=RED if rom is not None else SLAB, width=3); d.text((28, 710), T("程式區（卡帶 ROM）", "Program area (ROM)"), font=F(22, True), fill=INK); d.text((28, 738), T("放指令；CPU 平常只在這裡執行", "holds instructions; the CPU stays here"), font=fit(d, T("放指令；CPU 平常只在這裡執行", "holds instructions; the CPU stays here"), 380, 16), fill=MID)
-    for k, (ad, t) in enumerate(ROML):
-        y = 764 + k * 36
-        if k == rom: d.rectangle((24, y, 412, y + 33), fill=RED)
-        d.text((32, y + 5), ad, font=F(18, True, True), fill="#ffffff" if k == rom else INK); d.text((110, y + 2), t, font=fit(d, t, 230, 19), fill="#ffffff" if k == rom else INK)
-    t = T("CPU 在這裡", "CPU is here") if rom is not None else T("CPU 離開了", "CPU has left"); w = d.textlength(t, font=F(17, True)); d.rounded_rectangle((408 - w, 712, 414, 736), 5, fill=RED if rom is not None else (90, 90, 86)); d.text((411 - w, 711), t, font=F(17, True), fill="#ffffff")
+    cpubox(d, rom, pc, cpu)
     d.rectangle((432, 706, 836, 952), fill=SOFT); d.text((444, 710), title, font=F(22, True), fill=INK); y = 742
     for s in lines[-7:]: d.text((444, y), s, font=fit(d, s, 384, 21), fill=INK); y += 29
     return im
+STG = [T("把清單送到畫面", "send the draw list"), T("聲音", "sound"), T("讀兩支手把", "read controllers"), T("計時、捲軸", "timers, scrolling"), T("遊戲邏輯", "game logic"), T("沒事，等下一幀", "idle until next frame")]
+def cpubox(d, rom, pc, cpu):        # 左下: CPU 現在在哪裡。暫停時列出位址；遊戲進行時列出這一幀實際走過哪些程式 (量到的)
+    out = rom is None or bool(cpu and cpu[2]); d.rectangle((16, 706, 420, 952), fill=SOFT if out else "#fbe9e7", outline=SLAB if out else RED, width=3); d.text((28, 710), T("CPU 在哪裡", "Where the CPU is"), font=F(22, True), fill=INK)
+    if cpu:
+        fr, bins, ram = cpu; tot = max(1, sum(fr)); d.text((28, 737), T("這一幀的時間花在哪", "time spent in this frame"), font=F(16), fill=MID)
+        for k, t in enumerate(STG): y = 760 + k * 23; w = 150 * fr[k] / tot; d.text((28, y), t, font=fit(d, t, 170, 17), fill=INK); d.rectangle((204, y + 5, 204 + max(1, w), y + 19), fill=RED if k == 4 else "#b9b9b2" if k == 5 else (120, 60, 60)); d.text((362, y), f"{100 * fr[k] / tot:.0f}%", font=F(16, True, True), fill=INK)
+        d.text((28, 900), T("程式區裡走過的位址", "addresses visited in the program area"), font=F(15), fill=MID); d.rectangle((26, 921, 411, 944), fill="#ffffff", outline=SLAB)
+        for k in range(384):
+            if bins[k]: d.line((27 + k, 922, 27 + k, 943), fill=RED)
+        t = T("離開過程式區！", "left the program area!") if ram else T("都在程式區", "program area only")
+    else:
+        d.text((28, 738), T("程式區（卡帶 ROM）的幾段程式：", "some code in the program area (ROM):"), font=fit(d, T("程式區（卡帶 ROM）的幾段程式：", "some code in the program area (ROM):"), 380, 16), fill=MID)
+        for k, (ad, t) in enumerate(ROML):
+            y = 764 + k * 36
+            if k == rom: d.rectangle((24, y, 412, y + 33), fill=RED)
+            d.text((32, y + 5), ad, font=F(18, True, True), fill="#ffffff" if k == rom else INK); d.text((110, y + 2), t, font=fit(d, t, 230, 19), fill="#ffffff" if k == rom else INK)
+        t = (pc or "$8057") + " " + (T("資料區！", "DATA AREA!") if rom is None else T("等下一幀", "waiting") if (pc or "$8057") == "$8057" else T("程式區", "program"))
+    w = d.textlength(t, font=F(18, True)); d.rounded_rectangle((402 - w, 710, 414, 736), 5, fill=RED); d.text((408 - w, 709), t, font=F(18, True), fill="#ffffff")
+PLAN = [(4461, "變大、拿火焰花", "get the fire flower"), (4756, "同時打倒四個敵人", "four enemies at once"), (4758, "清單滿出來", "overflow the list"), (4760, "藤蔓變成 36 條", "36 vines"), (5000, "留下 1D DD", "leave 1D DD"), (5191, "擺好 6C 4A 1F", "place 6C 4A 1F"), (5313, "第一次跳：世界 8", "jump 1: World 8"), (5533, "第二次跳：結局", "jump 2: the ending")]
+def plan(d, f, y=964):              # 計劃進度條
+    cur = next((k for k, x in enumerate(PLAN) if f <= x[0]), 8); x = 28; w = (W - 56 - 7 * 6) / 8
+    for k, (a, z, e) in enumerate(PLAN):
+        c = Y if k < cur else "#ffffff" if k == cur else "#3a3a38"; ink = INK if k <= cur else "#b4b4ae"; d.rounded_rectangle((x, y, x + w, y + 28), 5, fill=c, outline=(224, 40, 40) if k == cur else c, width=3); t = f"{k + 1} " + T(z, e) + (" ✓" if k < cur else ""); ft = fit(d, t, w - 14, 18, True); d.text((x + w / 2 - d.textlength(t, font=ft) / 2, y + 14 - ft.size * .72), t, font=ft, fill=ink); x += w + 6
 KIND = {"info": (T("說明", "Note"), BLK), "look": (T("對照畫面", "On screen"), BLK), "read": (T("讀資料", "Read data"), BLUE), "write": (T("寫資料", "Write data"), BLUE), "exec": (T("執行指令", "Run code"), RED), "play": (T("遊戲進行中", "Playing"), (90, 90, 86))}
 def capbar(t, f, kind="play"):
-    im = Image.new("RGB", (W, Ht - PH), INK); d = ImageDraw.Draw(im); nm, col = KIND[kind]; w = d.textlength(nm, font=F(26, True)) + 28; d.rounded_rectangle((28, 36, 28 + w, 84), 8, fill=col, outline="#ffffff", width=2); d.text((42, 39), nm, font=F(26, True), fill="#ffffff"); x = 28 + w + 22; room = W - x - 340
+    im = Image.new("RGB", (W, Ht - PH), INK); d = ImageDraw.Draw(im); plan(d, f, 4); nm, col = KIND[kind]; w = d.textlength(nm, font=F(25, True)) + 26; d.rounded_rectangle((28, 54, 28 + w, 98), 8, fill=col, outline="#ffffff", width=2); d.text((41, 57), nm, font=F(25, True), fill="#ffffff"); x = 28 + w + 20; room = W - x - 330
     L = [t]
-    if d.textlength(t, font=F(34, True)) > room:     # 太長就分兩行
+    if d.textlength(t, font=F(33, True)) > room:     # 太長就分兩行
         k = min((i for i, c in enumerate(t) if c in ("，。：；、" if Z else " ")), key=lambda i: abs(d.textlength(t[:i + 1], font=F(30, True)) - d.textlength(t, font=F(30, True)) / 2), default=len(t) // 2); L = [t[:k + 1].strip(), t[k + 1:].strip()]
-    if len(L) == 1: ft = fit(d, t, room, 40, True); d.text((x, 60 - ft.size * .72), t, font=ft, fill="#ffffff")
+    if len(L) == 1: ft = fit(d, t, room, 38, True); d.text((x, 76 - ft.size * .72), t, font=ft, fill="#ffffff")
     else:
-        s = min(fit(d, q, room, 34, True).size for q in L)
-        for i, q in enumerate(L): d.text((x, 12 + i * 48), q, font=F(s, True), fill="#ffffff")
-    q = f"{max(0, min(f, 5533) - 195) / 60.0988:.1f} " + T("秒", "s"); d.text((W - 36 - d.textlength(q, font=F(38, True)), 14), q, font=F(38, True), fill=Y); q = T(f"第 {f} 幀，從可操作起算", f"frame {f}, from first control"); d.text((W - 36 - d.textlength(q, font=F(20)), 74), q, font=F(20), fill="#cfcfca"); return im
+        s = min(fit(d, q, room, 31, True).size for q in L)
+        for i, q in enumerate(L): d.text((x, 34 + i * 41), q, font=F(s, True), fill="#ffffff")
+    q = f"{max(0, min(f, 5533) - 195) / 60.0988:.1f} " + T("秒", "s"); d.text((W - 36 - d.textlength(q, font=F(34, True)), 36), q, font=F(34, True), fill=Y); q = T(f"第 {f} 幀，從可操作起算", f"frame {f}, from first control"); d.text((W - 36 - d.textlength(q, font=F(18)), 84), q, font=F(18), fill="#cfcfca"); return im
 def load_icons(n):                 # 從畫面上的瑪利歐與磚塊取圖示 (n: 已跑到第 5191 幀)
     o = n.b; g = MES[n.img()]; sky = MES[int(n.ppu()[0x800])]
     c = g[175:191, 90:107]; k = (np.abs(c.astype(int) - sky).sum(2) > 30).astype(np.uint8) * 255; ICON["mario"] = Image.fromarray(np.dstack([c, k]), "RGBA")

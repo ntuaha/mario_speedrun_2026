@@ -1,4 +1,4 @@
-# Beating Super Mario Bros. from World 2-1: how the ACE happens
+# Beating Super Mario Bros. from World 2-1: from how the game works to the ACE
 
 [中文](README_zh.md) | [Frame-by-frame memory notes (Chinese)](docs/notes.zh-Hant.md)
 
@@ -6,65 +6,295 @@ In December 2026 a video circulated of the NES game being finished in under 90 s
 
 > **Source.** The mechanism of the first jump was described first in [Kan18/smb1, "Memory corruption"](https://github.com/Kan18/smb1/blob/main/docs/memory-corruption.md). We had read it before starting. This project adds the recovered inputs, the exact trigger, and the second jump, without which this run does not reach the ending. See [the comparison](#compared-with-kan18s-description).
 
+**Videos**
+
 | Video | Content |
 |---|---|
-| [ace_explained_en.mp4](video/ace_explained_en.mp4) | Start here (7:30). No programming background needed: it first explains addresses, pointers and instructions, then pauses the game at each key moment. Blue shows data being read or written, red shows where the CPU runs |
-| [ace_explained_zh.mp4](video/ace_explained_zh.mp4) | The same with Chinese captions |
-| [ace_overview_zh.mp4](video/ace_overview_zh.mp4) | The whole run with controllers, key memory and Chinese captions |
+| [smb_2-1_ace_uncut.mp4](video/smb_2-1_ace_uncut.mp4) | **Just watch the run** (1:56): uncut, game picture and sound only, from power-on to the ending at normal speed. It is an input file replayed in an emulator, not a person playing |
+| [smb_ace_lesson_en.mp4](video/smb_ace_lesson_en.mp4) | The full lesson (18:05), in the same order as this page. No programming background needed. The game pauses at each key moment, and the screen always shows where the CPU is and which step of the plan has been reached |
+| [smb_ace_lesson_zh.mp4](video/smb_ace_lesson_zh.mp4) | The same in Chinese |
+| [ace_explained_en.mp4](video/ace_explained_en.mp4), [Chinese](video/ace_explained_zh.mp4) | The short explainer (7:30), covering only how the ACE happens |
+| [ace_overview_zh.mp4](video/ace_overview_zh.mp4) | The run from power-on to the ending, with controllers and key memory shown (Chinese captions) |
 
-## In short
+**Contents**: [1 How the game works](#1-how-the-game-works) | [2 A normal World 1-1](#2-a-normal-world-1-1) | [3 History](#3-history) | [4 The plan](#4-the-ace-plan) | [5 The run](#5-the-run) | [6 What else](#6-what-else-could-ace-do) | [Evidence and rerun](#how-it-is-played)
 
-Too many screen updates overflow the draw list, and a picture of blank sky lands on the vine counter. While erasing 37 vines the game damages a return address, so the CPU starts running coordinates stored in memory. The two controllers then decide where it goes.
+**In short**: too many screen updates overflow the draw list, and a picture of blank sky lands on the vine counter. While erasing 37 vines the game damages a return address, so the CPU starts running coordinates stored in memory as if they were instructions. The two controllers then decide where it goes.
 
-What overflows is **not** the enemy slots: there are 6, and at most 5 are used in 2-1.
+## 1. How the game works
 
-## 1. The list is almost full
+![Inside the console](images/console_en.png)
 
-Each frame the game queues screen updates in the 64 cells at `$0300-$033F`: one counter and 63 cells of content. It never checks whether the list is full.
+- **The CPU** does one instruction at a time. It does whatever it sees and never checks whether it makes sense.
+- **The program area (cartridge ROM)** has 32,768 cells. It holds the instructions and cannot be changed.
+- **The data area (RAM)** has only 2,048 cells. It holds the current state: where Mario is, which enemies exist. The CPU reads and writes it constantly.
 
-Two fireballs defeat four enemies on the same frame. Four awards of 14 cells each plus 6 for the timer make 62.
+Instructions and data are both just numbers. The CPU cannot tell them apart; it only follows where it is. **ACE (arbitrary code execution) means making the CPU run data as instructions, with the player choosing what it does.**
+
+### 1.1 Instructions
+
+The first number says what to do. The next one or two say which cell to use. Only a few kinds are common:
+
+| Numbers in the cartridge | Name | In plain words | Part in the ACE |
+|---|---|---|---|
+| `AD FC 06` | LDA | Pick up the number in `$06FC` | |
+| `8D 5F 07` | STA | Write it into `$075F`, the world number | Used by the first jump |
+| `EE 70 07` | INC | Add 1 to `$0770`, the game mode | Used by the second jump |
+| `D0 F1` | BNE | If not zero, go back | |
+| `20 5C 8E` | JSR | Leave a bookmark, then do the routine at `$8E5C` | |
+| `60` | RTS | Done: follow the bookmark back | A ruined bookmark starts the ACE |
+| `4C 57 80` | JMP | Jump straight to `$8057` | Used by the second jump |
+| `6C 06 00` | JMP ( ) | Look at `$0006` and jump where it says | Lets the controllers pick the target |
+
+How to read these numbers:
+
+- `$` marks an address, like a house number.
+- Numbers are hexadecimal. One digit is 0-15, written 0-9 and A-F. `8E` = 8 × 16 + 14 = 142.
+- An address takes two cells, **low byte first, so read it from the right**: `5C 8E` is `$8E5C`.
+
+### 1.2 Memory layout
+
+![How the 2,048 cells are divided](images/memory_en.png)
+
+Yellow marks the cells where things go wrong later. There are no walls between blocks: writing too far lands on the neighbour.
+
+| Address | Normally holds | What happens to it |
+|---|---|---|
+| `$0340` | Cells used in list 2 | List 1 overflows onto it |
+| `$0398` | Vine count | 0 becomes 36 |
+| `$01F6-$01F7` | A return address (bookmark) | Ruined; the CPU goes astray |
+| `$00E7-$00E8` | Level pointer: where the level is read from | Ends up pointing into the data area |
+| `$0090-$009B` | X positions of blocks and coins | Run as instructions |
+| `$04C9-$04D0` | Fireball hitbox | Run as instructions the second time |
+| `$074A-$074B` | Buttons of both controllers | Become the jump target |
+
+### 1.3 Screen and objects
+
+![What the screen is made of](images/screen_en.png)
+
+- **The background** (sky, bricks, the text on top) is a mosaic of small pictures. Changing it means putting new pictures in the draw list. The list holds 63 cells per frame. One score award takes 14; one broken brick takes 10.
+- **Objects** (moving things) have a fixed number of slots per kind: 6 for enemies and power-ups, 2 fireballs, 2 bricks, 3 vine numbers, 9 bouncing coins.
+
+This ACE is **not** about too many enemies: World 2-1 uses at most 5 of the 6 slots. What overflows is the list, because the game never checks its limit.
+
+### 1.4 The loop: 60 times a second
+
+![What happens in one frame](images/loop_en.png)
+
+The game repeats the same routine about 60 times a second. One pass is a frame:
+
+1. Send the list queued last frame to the screen (2.6%)
+2. Sound (1.5%)
+3. Read both controllers (1.8%)
+4. Timers and scrolling (14.2%)
+5. Game logic: Mario, fireballs, enemies, bricks and vine, coins, once each in order (25.2%)
+6. Sit at `$8057` until the next frame (54.8%)
+
+The percentages are average times measured in our 1-1 demo. If one frame has too much to do, it runs into the next, **without reading the controllers again**. Both later jumps happen on such frames.
+
+### 1.5 How buttons become a number the CPU can read
+
+![Player 1 holds A and Select](images/controller_en.png)
+
+A controller has 8 buttons but sends its data on one wire, so they go one at a time:
+
+1. The CPU writes 1 and then 0 to `$4016`, meaning "take a snapshot of the buttons".
+2. It reads `$4016` eight times. Each read gives a 0 or a 1, always in the order **A, B, Select, Start, Up, Down, Left, Right**.
+3. Each new digit is added on the right. Holding A and Select gives `1010 0000`, which is 128 + 32 = 160, or `A0` in hexadecimal.
+4. The result goes into `$06FC`, with a copy at `$074A`.
+5. Player 2 works the same way through `$4017`, stored next door at `$06FD` and `$074B`. It is read even if nobody is playing.
+
+`$074A` and `$074B` are neighbours, so together they can be read as **one address**: P1 is the low half, P2 the high half. P1 = `A0` and P2 = `82` (A + Left) make `$82A0`. No normal code reads them that way, until the CPU goes astray.
+
+## 2. A normal World 1-1
+
+First, how buttons, instructions and data work together when nothing is wrong. We recorded this short 1-1 demo separately (`data/demo11.txt`).
+
+![The moment of the jump](images/demo_jump_en.png)
+
+| Action | Cell that changes | Changed by |
+|---|---|---|
+| Move | Press Right: `$06FC` = 1. Speed `$0057` rises, and is added to position `$0086` every frame | `$B5ED`, `$BF40` |
+| Jump | Press A: vertical speed `$009F` becomes `FC`, meaning -4, four pixels up per frame | `$B4F9` |
+| Stomp an enemy | Two hitboxes overlap: enemy state `$001E` becomes 4, flattened | `$D9D6` |
+| Mushroom | Item slot `$001B` becomes `2E` (number 46, a power-up). Redrawing the block uses the draw list | `$BC4B` |
+| Grow | Touch the mushroom: power `$0756` becomes 1, then size `$0754` goes from 1 to 0 | `$D842`, `$B265` |
+
+Everything in the game is an instruction changing a number in a cell. **Change the cell and you change the game.**
+
+## 3. History
+
+**Human speedruns**: who finishes fastest.
+
+| Date | Record | Why it matters |
+|---|---|---|
+| 2007 | andrewg 5:00.355 | Uses the 4-2 wrong warp and the 8-4 wall jump |
+| 2010-12-24 | andrewg 4:59.690 | First under five minutes |
+| 2014-2016 | Bullet Bill and flagpole glitches | Skip end-of-level animations |
+| 2021-04-07 | Niftski 4:54.948 | First under 4:55 |
+| 2026-10-31 | Niftski 4:54.299 | Current record, about two frames from the best TAS under the same rules (4:54.265) |
+
+**TAS (tool-assisted)**: buttons are arranged frame by frame and replayed by an emulator. These are ranked separately from human runs. The 2-1 video belongs to this kind.
+
+- 2011: [HappyLee, 4:54.032](https://tasvideos.org/1715M), a TAS that follows the game's normal path.
+- 2014: Super Mario World was turned into Pong and Snake live at AGDQ, [many people's first sight of ACE](https://en.wikipedia.org/wiki/Arbitrary_code_execution).
+- 2024: [OnehundredthCoin, 4:52.651](https://tasvideos.org/6012M), which prepares memory in Super Mario Bros. 3 and then swaps in this cartridge with the power on.
+
+**ACE in the first game**
+
+- March 2025: LuigiSidekick's game crashed in The Lost Levels, 8-4, because a seventh object was written outside its slots. It turned out to allow ACE, and sent people back to the first game ([news](https://gonintendo.com/contents/59557-random-glitch-leads-to-the-discovery-of-arbitrary-code-execution-tricks-in-super), [technical notes](https://3.creep.io/smb1/ace/)).
+- 2026-03-31: [ACE in the disk version of the first game](https://tasvideos.org/10297S) was submitted, 5:29.957, by threecreepio, OnehundredthCoin, HappyLee, Simplistic6502 and Kosmic.
+
+![The disk-version route](images/route_fds_en.png)
+
+This is the "World -1, restart, then 3-1" route. It enters World -1 and plays through to -3, which only the disk version allows, unlocking level select. On the way it changes one program instruction. It then presses Reset, picks 3-1, and the first power-up to appear runs the changed instruction. The submission page does not explain how the change survives the reset.
+
+| | Disk version, 3-1 | This video: cartridge, 2-1 |
+|---|---|---|
+| Method | Change the **program**, then run it | Leave the program alone, make the CPU run **data** |
+| Reason | The disk version keeps its program in writable memory | A cartridge's program cannot be changed |
+
+Human records are from [Wikipedia](https://en.wikipedia.org/wiki/Super_Mario_Bros._speedrunning).
+
+## 4. The ACE plan
+
+### 4.1 Why it is possible
+
+![Five weak points line up](images/weak_en.png)
+
+No single weak point gives ACE. All five have to connect.
+
+### 4.2 Key instructions and data
+
+| Where | Numbers | What the CPU sees | What it really is |
+|---|---|---|---|
+| `$0099` | `6C 4A 1F` | Look at `$1F4A` and jump where it says | X positions of three coin blocks: 108, 74, 31 |
+| `$0090` | `50 07` | Skip ahead 7 cells, to `$0099` | Block X positions: 80, 7 |
+| `$04CE` | `4C 99 00` | Jump straight to `$0099` | Fireball hitbox: 76, 153, then a 0 |
+| `$0117` | `1D DD` | Read as level data: object 63, which does not exist | X positions of two score numbers: 29, 221 |
+| `$82A0` | program | Set the world from the number at hand | The game's own world select |
+| `$82E1` | program | Add 1 to the mode: playing to victory | The game's own code |
+
+How do you "write" numbers into the data area? By where you stand and when you throw. A coin at screen position 108 makes that cell `6C`.
+
+Why does `$1F4A` reach the controllers? The data area ends at `$07FF`, and the addresses after it repeat the same cells: `$1F4A` - 3 × 2,048 = `$074A`.
+
+### 4.3 Eight steps
+
+![Eight steps](images/plan_en.png)
+
+Two jumps are needed because victory mode plays the ending of the *current* world, and only World 8 has the real one.
+
+### 4.4 Why World 2-1
+
+We let the game decode the maps of all 32 levels (`emu/levels.c`, which selects levels directly for scanning) and checked three conditions:
+
+| Level | 1. Vine block | 2. Enemies near a usable brick (need 4) | 3. Can the second jump reach the score numbers? |
+|---|---|---|---|
+| **2-1** | Yes, column 83 | **6** | Yes (offset 72) |
+| 3-1 | Yes, column 131 | 3 | No: needs offset 245+, the level has 114 |
+| 4-2 | Yes, column 64 | 1 | Yes |
+| 5-2 | Yes, column 85 | 1 | No: needs 124+, the level has 112 |
+| 6-2 | Yes, column 81 | 3 | Yes |
+| Others | None | - | The first jump cannot begin |
+
+- The brick's position matters too. The number landing on `$0340` must be 58-87 for blank sky to hit the vine count. World 2-1 uses 72.
+- 2-1 is also the quickest to reach: the warp zone in 1-2 leads straight to World 2.
+
+**What this shows: with this exact recipe, only 2-1 meets all three conditions.** Another way to fill the list might open other levels; we have not ruled that out. Enemy counts come from the level layouts, not from playing them.
+
+## 5. The run
+
+In this part of the video two things stay on screen: **where the CPU is** (normally the program area, but the data area when things go wrong) and **which of the eight steps has been reached**.
+
+### Steps 1-2: the list is almost full
+
+Mario gets the fire flower. Two fireballs then defeat four enemies on the same frame. Four awards of 14 cells each plus 6 for the timer make 62. List 1 is `$0300-$033F`: one counter and 63 cells of content.
 
 ![62 cells used](images/1_en.png)
 
-## 2. It overflows
+### Step 3: it overflows
 
-Breaking a brick at that moment adds another entry. Its second byte, `48`, lands on `$0340`, the counter of list 2, so the game thinks 72 cells of list 2 are in use.
+Breaking a brick at that moment adds another entry. Its second byte, `48` (72), lands on `$0340`, so the game thinks 72 cells of list 2 are in use.
 
 ![The list overflows](images/2_en.png)
 
-## 3. Blank sky becomes 36 vines
+### Step 4: blank sky becomes 36 vines
 
-The next column of the level, 26 pictures, should go into list 2. Its start is off by 72 cells, so it covers other data. The picture landing on `$0398` is blank sky, number `24`. `$0398` is the number of vines, and hex `24` is 36.
-
-The column never reaches the screen, which is why half-drawn blocks appear later.
+The next column of the level, 26 pictures, should go into list 2. Its start is off by 72 cells, so it covers other data. The picture landing on `$0398` is blank sky, number `24`, which is 36. The column never reaches the screen, which is why half-drawn blocks appear later.
 
 ![A level column over other data](images/3_en.png)
 
-## 4. Erasing 37 vines: the ACE
+### Steps 5-6: put the numbers in place
 
-Coin blocks hit at the right times leave the coins' positions at `6C 4A 1F`. Mario then throws a fireball and hits out a real vine, making the count 37.
+Two more defeated enemies leave `1D DD`. Three coin blocks leave `6C 4A 1F`.
+
+### Step 7: the first jump, World 8
+
+Mario throws a fireball and hits out a real vine, making the count 37.
 
 1. The game erases 37 vines, but the table has 3 entries, so the positions stored after it are read as vine numbers.
-2. One of them is the fireball's screen X, exactly `E7` at that moment. The game writes 0 to `$0110 + E7 = $01F7`.
-3. `$01F7` is part of a return address on the stack. `$B98F` becomes `$008F`, and the CPU returns to `$0090`, which holds block positions, not code.
+2. One of them is the fireball's screen X, exactly `E7` (231) at that moment. The game writes 0 to `$0110 + E7 = $01F7`.
+3. `$01F7` is part of a bookmark. `$B98F` becomes `$008F`, and the CPU returns to `$0090`, which holds block positions, not code.
+4. The CPU runs `50 07`, which skips to `$0099`, then `6C 4A 1F`, which jumps where the two controllers say.
 
 ![The damaged return address](images/4_en.png)
 
-## 5. The controllers choose the destination
+Erasing 37 vines takes so long that the frame does not finish. It runs into the next one without reading the controllers again, so the buttons held on frame 5312 are the ones used.
 
-```
-$0090: 50 07      BVC $0099
-$0099: 6C 4A 1F   JMP ($1F4A)   ; $1F4A mirrors $074A/$074B: the buttons held on both controllers
-```
+Why World 8? The CPU is still holding the fireball's 231. The world select keeps only the remainder after dividing by 8, which is 7. Worlds are numbered from 0, so 7 is World 8.
+
+### Step 8: the second jump, victory
+
+The first erasing also damaged the level pointer, so the game now reads the data area as level data. `1D DD` decodes to an object number that does not exist, which sends the CPU into the fireball's hitbox. Those values happen to be `JMP $0099`, leading back to the same controller instruction.
+
+![The fireball hitbox run as instructions](images/5_en.png)
 
 | | Controller 1 | Controller 2 | Jumps to | Result |
 |---|---|---|---|---|
 | First (TIME 350) | A + Select = `A0` | A + Left = `82` | `$82A0`, the title screen's world select | World 8 |
 | Second (TIME 346) | A + B + Select + Right = `E1` | A + Left = `82` | `$82E1`, which adds 1 to the game mode | Victory mode |
 
-The second jump has a different cause. The first erasing also damaged the pointer to the level data, so the game reads RAM as level data. Leftover score positions, `1D DD`, decode to an object number that does not exist, which sends the CPU into the fireball's hitbox. Those values happen to be `JMP $0099`, leading back to the same controller instruction.
-
 With World 8 and victory mode set, the game plays its full ending.
+
+### Challenge: impossible scenes instead of the ending
+
+The controllers pick the destination, so it need not be the ending. We stopped at the first jump and tried all 256 × 256 = **65,536** button combinations, running each for 4 seconds:
+
+- 42,069 (64%) did not crash.
+- They gave 127 different screens, 70 of which can be pressed on an ordinary D-pad.
+
+![Five impossible scenes](images/impossible_en.png)
+
+| Scene | Controller 1 | Controller 2 | Jumps to | What happens | Ordinary pad |
+|---|---|---|---|---|---|
+| World 129 | A + Select + Down | A + Left | `$82A4` | Skips the start of the world select, leaving 128 as the world | Yes |
+| 2-1 at night | A + Start + Right | A + Down + Right | `$8591` | Loads the underground colours | Yes |
+| Into the clouds | Start + Left | A + Select + Start + Left | `$B212` | Reloads the area: the bonus sky the vine leads to | Yes |
+| 2-1 in ice | A + Start + all four directions | A + Down + Left | `$869F` | Rewrites the text on top and sets the cloud colours with it | No: Left + Right |
+| Bowser's flames | Select + Up | A + B + Down + Left + Right | `$C728` | Places a group of enemies, but with number 21 | No: Left + Right |
+
+These five look the same in our emulator and in BizHawk NesHawk (compared by eye). A sixth candidate differed between the two, so we left it out. "Yes" means only that the combination can be pressed; it must still land on the exact frame. The inputs are in `data/weird/`.
+
+## 6. What else could ACE do?
+
+| Status | What |
+|---|---|
+| **Already done** (other games, other bugs) | Super Mario World turned into Pong and Snake; [Super Mario Bros. 3 reaching its ending about 0.2 seconds after power-on](https://tasvideos.org/4567M) |
+| **Measured here** | Play the ending, change the world number, change colours, switch areas, place enemies. Each jump only goes to code the game already has |
+| **Prediction, not tested** | Keep the CPU reading the controllers and use them as a typewriter: two numbers per frame, about 120 per second, enough to enter a small program. That could change gravity, build new levels, allow two players at once, or make a small game |
+| **Not possible** (cartridge) | Drawing pictures that are not in the cartridge (they can only be rearranged and recoloured), using more than 2,048 cells of data, or keeping changes after power-off |
+
+### Could a person press this?
+
+With these exact inputs, almost certainly not. From entering 2-1 to the ending is 26.6 seconds with 324 presses and releases. `emu/jitter.c` shifts their timing in the emulator:
+
+| Test | Result |
+|---|---|
+| Move one press or release by 1 frame (1/60 s) | 195 fail both early and late; 91 fail in one direction; 38 tolerate both |
+| Random error on all of them, standard deviation 0.2 frames (3.3 ms) | 95 of 2,000 tries succeed |
+| Standard deviation 0.3 frames (5.0 ms) or more | 0 of 2,000 |
+
+This only measures copying these exact inputs. A more forgiving route designed for people may exist; we have not looked for one.
 
 ## How it is played
 
@@ -85,7 +315,7 @@ Seconds are counted from the moment Mario can first be controlled.
 | 85.2-88.7 | 350-346 | 5314-5529 | Walk right, throw fireballs, jump | A fireball's hitbox must spell `JMP $0099` |
 | **88.8** | 346 | **5530-5533** | **P1: A + B + Select + Right. P2: A + Left** | **Second jump: victory mode** |
 
-These presses must land on exact frames, so this is a tool-assisted run. We have not tried it by hand.
+These presses must land on exact frames, so this is a tool-assisted run. We have not tried it by hand; see [Could a person press this?](#could-a-person-press-this) for a simulation.
 
 ## Compared with Kan18's description
 
@@ -184,6 +414,21 @@ gcc -O3 -march=native -w -shared -fPIC -o emu/libnes.so emu/lib.c
 python3 scripts/control.py                      # the run and control experiments (numpy, pillow)
 gcc -O2 -w -o emu/trace emu/trace.c
 ./emu/trace "$SMB1_ROM" data/final.txt 5312 5313   # the first jump; use 5533 for the second
+```
+
+Other measurements:
+
+```sh
+# what one frame does, controller reads
+gcc -O2 -w -o emu/frame emu/frame.c -lm && ./emu/frame "$SMB1_ROM" data/demo11.txt 300
+# which instruction changed a cell
+gcc -O2 -w -o emu/writers emu/writers.c && ./emu/writers "$SMB1_ROM" data/demo11.txt 217 957 9f 1e 756
+# why 2-1
+gcc -O3 -w -o emu/levels emu/levels.c && ./emu/levels "$SMB1_ROM" > levels.txt && python3 scripts/why21.py levels.txt
+# all 65,536 button pairs
+gcc -O3 -march=native -fopenmp -w -o emu/weird emu/weird.c && ./emu/weird "$SMB1_ROM" data/final.txt 5312 240 > weird.tsv
+# could a person press this
+gcc -O3 -march=native -fopenmp -w -o emu/jitter emu/jitter.c -lm && ./emu/jitter "$SMB1_ROM" data/final.txt 3934 2000
 ```
 
 `data/reconstructed.fm2` holds the same inputs. It has not been opened in FCEUX.

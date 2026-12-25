@@ -10,3 +10,10 @@ emu/play
 emu/chain
 emu/match
 emu/proof
+emu/frame
+emu/writers
+emu/levels
+emu/weird
+emu/jitter
+levels.txt
+weird.tsv

@@ -77,9 +77,7 @@ def jmp(v): return ("op", 1000, 330, T("把 $0099 當成指令執行", "Running 
 # 每一拍: (秒, 類型, 中文, 英文, 新標註, {clear 清掉舊的, set 改記憶體, calc 右下文字, rom 程式區執行列, fill 逐格填圖, gf 版面幀})
 def beats(f, S, r):
     if f == 3937: return [
-        (7, "info", "開始之前，先認識兩個區域。資料區放的是數量、座標和要畫的圖", "First, two areas. The data area holds counts, positions and pictures to draw", [B(G_, T("資料區", "data area"), "k", "t")], {"calc": [T("一格 = 1 byte", "One cell = one byte"), T("= 0 到 255 的一個數字", "= one number, 0 to 255")]}),
-        (7, "exec", "程式區放的是指令。CPU 平常只在這裡，一條一條執行", "The program area holds instructions. The CPU normally stays here and runs them one by one", [B(R_(), None, "r")], {"clear": 1, "calc": [T("指令 = 叫 CPU 做一件事", "Instruction = tells the CPU"), T("例如：加 1、寫入、跳躍", "to do something: add,"), T("", "write, jump")]}),
-        (9, "info", "格子裡是十六進位，下面的小字是十進位。例如 48 不是四十八，是七十二", "Cells use hexadecimal, with decimal in small print. For example 48 is not forty-eight but seventy-two", [("note", 1090, 400, T("十六進位怎麼看", "Reading hexadecimal"), ["48  =  4 × 16 + 8  =  72", "E7  =  14 × 16 + 7  =  231", T("A=10 B=11 C=12 D=13 E=14 F=15", "A=10 B=11 C=12 D=13 E=14 F=15")])], {"clear": 1, "calc": []}),
+        (9, "info", "格子裡是十六進位，下面的小字是十進位。例如 48 不是四十八，是七十二", "Cells use hexadecimal, with decimal in small print. For example 48 is not forty-eight but seventy-two", [("note", 1090, 400, T("十六進位怎麼看", "Reading hexadecimal"), ["48  =  4 × 16 + 8  =  72", "E7  =  14 × 16 + 7  =  231", T("A=10 B=11 C=12 D=13 E=14 F=15", "A=10 B=11 C=12 D=13 E=14 F=15")])], {"calc": []}),
         (8, "info", "$ 開頭的是位址，像門牌號碼；格子裡的數字是住在裡面的內容", "Numbers starting with $ are addresses, like house numbers. The number in the cell is what lives there", [B(Cc(0x3ad), T("位址 $03AD", "address $03AD")), ("note", 1100, 330, T("位址與內容", "Address and content"), [T("位址：$03AD", "address: $03AD"), T("內容：28 = 40，瑪利歐的畫面 X", "content: 28 = 40, Mario's screen X")])], {"clear": 1}),
         (10, "read", "位址要用兩格才放得下。CPU 規定先放低位，再放高位，所以要先讀右邊、再讀左邊", "An address needs two cells. The CPU stores the low byte first, so read the right one, then the left one", [B(Cc(0xe7, 0xe8), None, "b"), ("endian", 1010, 400, int(r[0xe7]), int(r[0xe8]), T("原版地圖資料的位置", "where the level data is"))], {"clear": 1}),
         (9, "read", "存著位址的兩格叫「指標」。它只告訴遊戲去哪裡讀資料，不是指令，CPU 沒有跳過去", "Two cells holding an address are a pointer. It only says where to read. It is not an instruction, and the CPU does not go there", [AR(Cc(0xe7), St(2), "b", .1), B(St(2), None, "b")], {"calc": [T("藍箭頭：只是去讀資料", "Blue: only reading data"), T("紅箭頭：CPU 換地方執行", "Red: the CPU moves")]})]
@@ -117,7 +115,8 @@ def beats(f, S, r):
         (6, "write", "同一瞬間，火球飛到畫面 X = 231（E7），記在 $03AF。這個數字是關鍵", "At the same moment the fireball is at screen X = 231 (E7), stored at $03AF. This number is the key", [B(fb, "X = 231"), B(Cc(0x3af)), AR(fb, Cc(0x3af), "k", -.06)], {"clear": 1, "calc": ["E7 = 14 × 16 + 7 = 231"]}),
         (9, "info", "這一幀 1P 按 A + Select，2P 按 A + 左。每個按鍵代表一個數字，加起來就是 A0 和 82", "On this frame P1 holds A + Select and P2 holds A + Left. Each button is a number; they add up to A0 and 82", [B(P_(1)), B(P_(2))], {"clear": 1, "calc": [T("A = 80，Select = 20", "A = 80, Select = 20"), "80 + 20 = A0", T("A = 80，左 = 02", "A = 80, Left = 02"), "80 + 02 = 82", T("（十六進位）", "(hexadecimal)")]})]
     if f == 5313:
-        o = [(6, "exec", "CPU 在程式區執行「清除藤蔓」這段指令，要清掉 37 條", "The CPU is in the program area, running the \"erase vines\" code for 37 vines", [B(R_(1), None, "r")], {"rom": 1, "calc": [T("CPU 位置：程式區 $B98A", "CPU: program area $B98A")]}),
+        o = [(10, "info", "撞藤蔓磚這一幀，要做的事太多，CPU 來不及做完，工作拖到下一幀。中間沒有重讀手把，所以剛才的按鍵還留著", "There is too much to do on this frame. The CPU does not finish in time and carries on into the next one without reading the controllers again, so the buttons just pressed are still stored", [B(P_(1)), B(P_(2))], {"calc": [T("平常：約 5 成時間就做完", "Usually: done in half the time"), T("這一幀：100% 還不夠", "This frame: 100% is not enough")]}),
+             (6, "exec", "CPU 在程式區執行「清除藤蔓」這段指令，要清掉 37 條", "The CPU is in the program area, running the \"erase vines\" code for 37 vines", [B(R_(1), None, "r")], {"clear": 1, "rom": 1, "calc": [T("CPU 位置：程式區 $B98A", "CPU: program area $B98A")]}),
              (9, "read", "它要去資料區讀藤蔓編號。編號表只有 3 格，卻從第 37 格往回讀。藍框是正在讀的格子，CPU 沒有離開程式區", "It reads vine numbers from the data area. The table has 3 cells, but it starts at the 37th. Blue marks the cell being read; the CPU itself stays put", [B(Cc(0x39a, 0x39c), T("真正的編號表", "the real table")), B(Cc(0x3be), T("從這裡往回讀", "reading starts here"), "b", "b"), AR(R_(1), Cc(0x3be), "b", -.05)], {"clear": 1, "calc": []})]; log = []
         for k in range(0x24, 0x15, -1):
             a = 0x39a + k; v = int(r[a]); log = log + [f"${a:04X} = {v} " + T("→ 寫 0 到 ", "-> 0 to ") + f"${0x110 + v:04X}"]
@@ -133,7 +132,7 @@ def beats(f, S, r):
             (9, "exec", "CPU 分不出資料和指令，看到什麼就執行什麼。磚塊的座標 50 07 被當成「往前跳 7 格」", "The CPU cannot tell data from instructions; it runs whatever is there. The block positions 50 07 mean \"skip ahead 7\"", [B(Cc(0x90, 0x91), HERE, "r"), AR(Cc(0x91), Cc(0x99), "r", -.16), B(Cc(0x99), None, "r"), ("op", 1000, 330, T("把 $0090 當成指令執行", "Running $0090 as an instruction"), [((0x50,), T("條件成立就往前跳", "skip ahead if"), "r"), ((0x07,), T("7 格", "7 cells"), "b")], T("$0092 + 7 格 = $0099", "$0092 + 7 cells = $0099"))], {"clear": 1, "calc": [T("條件這時剛好成立", "The condition holds here")]}),
             (8, "exec", "到了 $0099，就是預先擺好的「跳躍」。它要去 $1F4A 讀目的地", "At $0099 is the prepared jump. It reads its destination from $1F4A", [B(Cc(0x99, 0x9b), HERE, "r", "b"), jmp(T("去 $1F4A 讀目的地", "read the destination from $1F4A"))], {"clear": 1, "calc": []}),
             (10, "read", "讀到的是兩支手把的按鍵：A0 和 82。先右後左，目的地就是 $82A0", "It finds the buttons on the two controllers: A0 and 82. Right then left, the destination is $82A0", [B(Cc(0x99, 0x9b), HERE, "r", "b")] + PADS() + [("endian", 1010, 330, 0xa0, 0x82, T("手把決定的目的地", "chosen by the controllers"))], {"clear": 1, "calc": [T("1P = A0（低位）", "P1 = A0 (low)"), T("2P = 82（高位）", "P2 = 82 (high)"), L82]}),
-            (9, "exec", "CPU 跳回程式區的 $82A0。這是遊戲自己的「選擇世界」程式，它把世界改成 8", "The CPU jumps back to the program area at $82A0. This is the game's own \"choose the world\" code, and it sets World 8", [B(Cc(0x99, 0x9b), None, "r"), AR(Cc(0x99), R_(3), "r", .1), B(St(3), None, "b"), AR(R_(3), St(3), "b", .1)], {"clear": 1, "rom": 3, "set": {0x75f: 7}, "calc": [T("世界記成 7，畫面顯示 8", "Stored as 7, shown as 8"), T("（從 0 開始算）", "(counting starts at 0)")]})]
+            (9, "exec", "CPU 跳回程式區的 $82A0。這是遊戲自己的「選擇世界」程式，它把世界改成 8", "The CPU jumps back to the program area at $82A0. This is the game's own \"choose the world\" code, and it sets World 8", [B(Cc(0x99, 0x9b), None, "r"), AR(Cc(0x99), R_(3), "r", .1), B(St(3), None, "b"), AR(R_(3), St(3), "b", .1)], {"clear": 1, "rom": 3, "set": {0x75f: 7}, "calc": [T("它拿手邊的數字當世界編號：", "It uses the number at hand:"), T("還留著火球的 231（E7）", "still the fireball's 231 (E7)"), T("只看最後 3 個位元 → 7", "last 3 bits only -> 7"), T("從 0 算起，所以顯示 8", "counted from 0, so shown as 8")]})]
     if f == 5533: fb = O(69, 141, 13, 13); return [
         (8, "read", "CPU 在程式區讀取地圖。但地圖指標已經是 $00CF，往後數 72 格，讀到的是 $0117 的得分座標", "The CPU is reading the level. But the pointer is now $00CF; 72 cells further on is $0117, the score positions", [B(Cc(0xe7, 0xe8), "$00CF", "b"), AR(Cc(0xe8), Cc(0x117), "b", .1), B(Cc(0x117, 0x118), T("被當成地圖", "read as level data"), "b", "b")], {"rom": 2, "calc": [T("指標 $00CF + 位移 72 格", "pointer $00CF + offset 72"), "= $0117"]}),
         (10, "read", "1D DD 被解讀成第 63 號地圖物件，但沒有這種物件。遊戲查表查到表格外面，讀到 C9 04", "1D DD is decoded as level object number 63, which does not exist. The table lookup runs past the end and reads C9 04", [B(Cc(0x117, 0x118), T("第 63 號物件？", "object 63?"), "b", "b"), ("endian", 1010, 330, 0xc9, 0x04, T("查到錯誤的目的地", "a wrong destination"))], {"clear": 1, "calc": [T("物件編號 3F = 63", "Object number 3F = 63"), T("表格沒有這一項", "Not in the table")]}),
@@ -142,32 +141,33 @@ def beats(f, S, r):
         (9, "exec", "前兩條指令只是寫數字，沒有影響。接著 4C 是「直接跳躍」，後面 99 00 就是 $0099", "The first two instructions just write numbers and do no harm. Then 4C means jump directly, and 99 00 is $0099", [B(Cc(0x4ce, 0x4cf), HERE, "r"), AR(Cc(0x4ce), Cc(0x99), "r", .12), B(Cc(0x99, 0x9b), None, "r"), ("op", 1000, 330, T("把碰撞框當成指令執行", "Running the hitbox as instructions"), [((0x4c,), T("直接跳到", "jump straight to"), "r"), ((0x99, 0x00), T("位址", "address"), "b")], T("99 00 先右後左 → $0099", "99 00, right then left -> $0099"))], {"clear": 1, "calc": [T("4C：直接跳到後面的位址", "4C: jump to that address"), T("6C：去那個位址讀目的地", "6C: read the target there")]}),
         (10, "read", "又回到同一條跳躍指令。這次 1P 按 A + B + Select + 右，2P 按 A + 左，組成 $82E1", "Back to the same jump. Now P1 holds A + B + Select + Right and P2 holds A + Left, making $82E1", [B(Cc(0x99, 0x9b), HERE, "r", "b")] + PADS() + [("endian", 1010, 330, 0xe1, 0x82, T("手把決定的目的地", "chosen by the controllers"))], {"clear": 1, "calc": ["80 + 40 + 20 + 01 = E1", T("A   B   Select  右", "A   B   Select  Right"), T("2P = 82（高位）", "P2 = 82 (high)")]}),
         (10, "exec", "CPU 跳到程式區的 $82E1，那段程式把遊戲模式加 1：遊戲中變成勝利。世界是 8，所以播放結局", "The CPU jumps to $82E1 in the program area. That code adds 1 to the game mode: playing becomes victory. World is 8, so the ending plays", [B(Cc(0x99, 0x9b), None, "r"), AR(Cc(0x99), R_(4), "r", .1), AR(R_(4), St(4), "b", .1), B(St(4), None, "b")], {"clear": 1, "rom": 4, "set": {0x770: 2}, "calc": [T("模式 1（遊戲中）+ 1", "mode 1 (playing) + 1"), T("= 2（勝利）", "= 2 (victory)")]})]
+PCS = {**{(3962, j): "$8F28" for j in range(4)}, **{(4756, j): "$8F28" for j in range(6)}, (4758, 0): "$8AE7", (4758, 1): "$8AF2", (4758, 2): "$8AE7", (4886, 0): "$DA21", (5000, 0): "$DA21", (5156, 0): "$BBB4", (5312, 0): "$B941", (5312, 1): "$F17C", (5312, 2): "$8E5C"}   # 寫入這些格子的指令位址 (emu/writers 量到的)
 CAP = [(3938, "2-1 開始", "World 2-1 begins"), (3963, "接下來要拿火焰花", "Next: the fire flower"), (4560, "把四個敵人引到一起", "Luring four enemies together"), (4761, "藤蔓數已經壞了，但遊戲看起來還正常", "The vine count is corrupted, yet the game looks normal"), (5001, "接著撞金幣磚", "Next: the coin blocks"), (5192, "丟出火球，再走向藤蔓磚", "Throw a fireball, then head for the vine block"), (5314, "世界變成 8，再等一次跳躍的機會", "World is now 8. Waiting for the second jump"), (5534, "模式是勝利、世界是 8，播放完整結局", "Victory mode in World 8: the full ending plays")]
 SC = {3937, 3962, 4751, 4756, 4758, 4760, 4886, 4914, 5000, 5156, 5191, 5312, 5313, 5533}; SLOW = lambda f: 4 if 4744 <= f <= 4762 or 5305 <= f <= 5312 or 5526 <= f <= 5532 else 1
 RANGE = lambda f: 3937 <= f <= 5640 or 6880 <= f <= 6985
 def comp(L_, Gr, c): im = Image.new("RGB", (W, Ht), "#ffffff"); im.paste(L_, (0, 0)); im.paste(Gr, (856, 0)); im.paste(c, (0, PH)); return im
 if __name__ == "__main__":
-    q = Nes(); [q.frame(*m[i]) for i in range(2, 5192)]; load_icons(q); n = Nes(); cur = ""; tl = []; keep = None; tick = 0; pr = None; C1, C2 = T("清單裡有什麼", "What is queued"), T("怎麼算", "The numbers"); marks = []; tot = 0
+    q = Nes(); [q.frame(*m[i]) for i in range(2, 5192)]; load_icons(q); n = Nes(); FR = np.zeros(6, np.int32); BI = np.zeros(384, np.uint8); cur = ""; tl = []; keep = None; tick = 0; pr = None; C1, C2 = T("清單裡有什麼", "What is queued"), T("怎麼算", "The numbers"); marks = []; tot = 0
     if not PREV: ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{Ht}", "-r", str(FPS), "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-profile:v", "high", "-level", "4.0", "-preset", "medium", "-crf", "24", "-g", "300", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", OUT + ".v.mp4"], stdin=subprocess.PIPE)
     for f in range(2, 6986):
         S = {"k0": n.snap(*m[f], 0xc998, 0x05)} if f == 5313 else {"k0": n.snap(*m[f], 0x4c9)} if f == 5533 else {}
-        n.frame(*m[f])
+        FR[:] = 0; BI[:] = 0; rx = L.L_prof(n.b, *m[f], FR.ctypes.data_as(C.c_void_p), BI.ctypes.data_as(C.c_void_p))
         for s, z, e in CAP: cur = T(z, e) if s == f else cur
         r = n.ram.copy(); pp = n.ppu().copy()
         if f == 4760: keep = r.copy()
         if not RANGE(f) or (PREV and f not in PREV): pr = r; continue
         g = Image.fromarray(MES[n.img()]).resize((1280, 960), 0).resize((640, 525), Image.BOX); p = m[5312] if f == 5313 else m[f]
         if f in SC:
-            rr = (S["k0"] if S else pr if f == 4760 else r).copy(); live = []; calc = []; rom = -1; gf = f; upto = 0x389 if f == 4760 else 0x3a6
+            rr = (S["k0"] if S else pr if f == 4760 else r).copy(); live = []; calc = []; rom = -1; pc = None; gf = f; upto = 0x389 if f == 4760 else 0x3a6
             for j, (sec, kind, z, e, new, op) in enumerate(beats(f, S, rr)):
                 if op.get("clear"): live = []
                 for a, v in op.get("set", {}).items(): rr[a] = v
-                calc, rom, gf = op.get("calc", calc), op.get("rom", rom), op.get("gf", gf); N = max(1, round(sec * FPS)); marks.append((f, j, tot, z)); tot += N
+                calc, rom, gf = op.get("calc", calc), op.get("rom", rom), op.get("gf", gf); pc = next((f"${y[1][1]:04X}" for y in new if y[0] == "box" and y[2] == HERE and y[1][0] == "c"), pc) if rom is None else ROML[rom][0] if rom >= 0 else PCS.get((f, j)); N = max(1, round(sec * FPS)); marks.append((f, j, tot, z)); tot += N
                 def base(u):
                     x = rr.copy()
                     if f == 4760: x[0x389:u] = keep[0x389:u]; x[0x340] = 0x48
                     fo = [q for y in live + new if y[0] in ("box", "ar") for q in y[1:3] if isinstance(q, tuple) and q[0] in "cg"]; fo += [Cc(0x389, u - 1)] if f == 4760 and u > 0x389 and gf == 4760 else []
-                    return veil(comp(left(g, x, p, f, C2, calc, rom), grid(x, pp, gf, keep, u)[0], capbar(T(z, e), f, kind)), fo)
+                    return veil(comp(left(g, x, p, f, C2, calc, rom, pc), grid(x, pp, gf, keep, u)[0], capbar(T(z, e), f, kind)), fo)
                 if "fill" in op:
                     a, b = op["fill"]; k = 0; upto = b
                     for q in range(N):
@@ -187,7 +187,7 @@ if __name__ == "__main__":
         else: k2 //= 2; sil = True
         tl.append((f, k2, sil)); tot += k2
         if not k2 and not PREV: continue
-        Gr, names = grid(r, pp, f, keep); b = comp(left(g, r, p, f, C1, [x[0] for x in names] if names else [T("（空的）", "(empty)")]), Gr, capbar(cur, f))
+        Gr, names = grid(r, pp, f, keep); b = comp(left(g, r, p, f, C1, [x[0] for x in names] if names else [T("（空的）", "(empty)")], -1, None, (FR.tolist(), BI, rx)), Gr, capbar(cur, f))
         if PREV: b.save(f"{OUT}_{f}.png"); continue
         raw = b.tobytes()
         for z in range(k2): ff.stdin.write(raw)
