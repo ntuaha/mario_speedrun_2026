@@ -6,7 +6,9 @@
 
 > **出處。** 第一次 JMP 的原理，最早由 [Kan18/smb1 的文件](https://github.com/Kan18/smb1/blob/main/docs/memory-corruption.md)寫出，本專案動手前就讀過。這裡補上的是：從影片反推的按鍵、確切的觸發條件，以及第二次 JMP。沒有第二次 JMP，這支影片進不了結局。詳見[對照](#和-kan18-文件的對照)。
 
-**[英文專案網頁，有短片可以直接看](https://ntuaha.github.io/mario_speedrun_2026/)**
+**[專案網頁：短片與完整影片可以直接看](https://ntuaha.github.io/mario_speedrun_2026/zh/)**
+
+本專案有 AI 協助：由 ntuaha 主導，Claude Code 協助撰寫工具、追蹤 CPU，並製作影片和文章。主要結果都能用下面的程式重跑。
 
 **影片**
 

@@ -6,7 +6,9 @@ In December 2026 a video circulated of the NES game being finished in under 90 s
 
 > **Source.** The mechanism of the first JMP was described first in [Kan18/smb1, "Memory corruption"](https://github.com/Kan18/smb1/blob/main/docs/memory-corruption.md). We had read it before starting. This project adds the recovered inputs, the exact trigger, and the second JMP, without which this run does not reach the ending. See [the comparison](#compared-with-kan18s-description).
 
-**[Project page with short clips](https://ntuaha.github.io/mario_speedrun_2026/)**
+**[Project page: short clips and full videos](https://ntuaha.github.io/mario_speedrun_2026/)**
+
+Made with AI assistance: Claude Code, directed by ntuaha, helped write the tools, trace the CPU, and make the videos and this article. The key results can be rerun with the programs below.
 
 **Videos**
 
