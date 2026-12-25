@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Super Mario Bros. in 88.8 Seconds, Explained Instruction by Instruction</title>
 <meta name="description" content="A viral run reaches the ending of Super Mario Bros. from World 2-1. We recovered its button presses from the video, replayed them from power-on, and traced why it works.">
+<link rel="alternate" hreflang="en" href="https://ntuaha.github.io/mario_speedrun_2026/"><link rel="alternate" hreflang="zh-Hant" href="https://ntuaha.github.io/mario_speedrun_2026/zh/">
 <link rel="canonical" href="https://ntuaha.github.io/mario_speedrun_2026/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ntuaha.github.io/mario_speedrun_2026/">
@@ -31,16 +32,18 @@ video,img{display:block;width:100%;height:auto;border-radius:6px}figure{margin:0
 .step{margin:0 0 2.4rem}.step p{margin:.2rem 0 .8rem}
 .t{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px;font-size:.97rem}th,td{text-align:left;padding:.6rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}td.n{white-space:nowrap;font-variant-numeric:tabular-nums}tr.me td{background:#fff6cc}
 code{background:#eee;padding:.05em .3em;border-radius:3px;font-size:.92em}pre{background:var(--soft);padding:1rem;overflow-x:auto;border-radius:6px;font-size:.88rem}
+.lang{text-align:right;padding-top:.8rem}
 footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--mute);font-size:.92rem}
 </style>
 </head>
 <body>
+<div class="lang"><div class="w"><strong>English</strong> · <a href="zh/" lang="zh-Hant">繁體中文</a></div></div>
 <header><div class="w">
 <h1>Super Mario Bros.<br>in 88.8 Seconds</h1>
 <p class="sub">How a drawing bug lets two controllers steer the CPU to the ending</p>
 <p class="sub"><a href="https://ntuaha.github.io/">ntuaha</a> · December 2026</p>
 <nav class="btns" aria-label="Project links">
-<a href="https://github.com/ntuaha/mario_speedrun_2026">Code</a><a href="#lesson">Video lesson</a><a href="#uncut">Uncut run</a><a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/README.md">Article</a><a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/README_zh.md" lang="zh-Hant">中文文章</a><a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/data/reconstructed.fm2">Input file</a>
+<a href="https://github.com/ntuaha/mario_speedrun_2026">Code</a><a href="#lesson">Video lesson</a><a href="#uncut">Uncut run</a><a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/README.md">Article</a><a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/data/reconstructed.fm2">Input file</a>
 </nav></div></header>
 
 <section class="soft"><div class="w"><figure class="teaser">
@@ -88,19 +91,12 @@ footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--mute);fo
 <p>Controller 2 leaves no trace on screen, so its buttons were worked out from the result instead: only two addresses lead to World 8.</p>
 <figure><img loading="lazy" src="media/search_en.png" width="1280" height="720" alt="The search: try, merge, compare, keep the best"></figure></div></section>
 
-<section class="soft" id="lesson"><div class="w"><h2>The full lesson (22:50)</h2>
-<video controls playsinline preload="none" poster="media/smb_ace_lesson_en.jpg" src="media/smb_ace_lesson_en.mp4" aria-label="Full captioned lesson"></video>
-<p>From what a CPU does to the final JMP. No programming background needed. On-screen captions, no narration. <a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/video/smb_ace_lesson_zh.mp4">Chinese version</a></p></div></section>
-
-<section id="uncut"><div class="w"><h2>The uncut run (1:56)</h2>
-<div class="teaser"><video controls playsinline preload="none" poster="media/smb_2-1_ace_uncut.jpg" src="media/smb_2-1_ace_uncut.mp4" aria-label="Uncut run with game sound"></video></div>
-<p style="text-align:center">Power-on to ending, game picture and sound only.</p></div></section>
-
-<section class="soft"><div class="w"><h2>Credits and limits</h2>
+<section class="soft"><div class="w"><h2>Credits, AI use and limits</h2>
 <ul><li>The first JMP was explained first in <a href="https://github.com/Kan18/smb1/blob/main/docs/memory-corruption.md">Kan18/smb1</a>, which we read before starting. That page credits the runs to the author of <a href="https://github.com/mikolalysenko/ratnes">ratnes</a>; we have not confirmed this ourselves.</li>
 <li>What this project adds: a replayable input file, the exact trigger, the second JMP that reaches the ending, and the map of destinations.</li>
 <li>Worlds 1-1 and 1-2 match <a href="https://tasvideos.org/1715M">HappyLee's TAS #1715</a>.</li>
-<li>The recovered inputs give the same pictures. They may differ from the author's file where nothing shows on screen.</li></ul>
+<li>The recovered inputs give the same pictures. They may differ from the author's file where nothing shows on screen.</li>
+<li><strong>Made with AI assistance.</strong> Claude Code, directed by ntuaha, helped write the emulator tools and the input search, trace the CPU, and make the videos and this page. The key results come from programs in the repository that anyone can rerun.</li></ul>
 <h3>Cite</h3>
 <pre>@misc{ntuaha2026smbace,
   author = {ntuaha},
@@ -108,6 +104,12 @@ footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--mute);fo
   year   = {2026},
   url    = {https://ntuaha.github.io/mario_speedrun_2026/}
 }</pre></div></section>
+
+<section id="watch"><div class="w"><h2>Watch in full</h2>
+<div class="step" id="uncut"><h3>The uncut run (1:56)</h3><p>Power-on to ending, game picture and sound only.</p>
+<video controls playsinline preload="none" poster="media/smb_2-1_ace_uncut.jpg" src="media/smb_2-1_ace_uncut.mp4" aria-label="Uncut run with game sound"></video></div>
+<div class="step" id="lesson"><h3>The full lesson (22:50)</h3><p>From what a CPU does to the final JMP. No programming background needed. On-screen captions and game sound, no narration.</p>
+<video controls playsinline preload="none" poster="media/smb_ace_lesson_en.jpg" src="media/smb_ace_lesson_en.mp4" aria-label="Full captioned lesson"></video></div></div></section>
 <footer><div class="w">An unofficial research and teaching project, not affiliated with Nintendo. Super Mario Bros. is a trademark of Nintendo. No ROM is distributed. Page layout inspired by the <a href="https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/">3D Gaussian Splatting</a> project page.</div></footer>
 <script>
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
