@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Super Mario Bros. in 88.8 Seconds, Explained Instruction by Instruction</title>
+<meta name="description" content="A viral run reaches the ending of Super Mario Bros. from World 2-1. We recovered its button presses from the video, replayed them from power-on, and traced why it works.">
+<link rel="canonical" href="https://ntuaha.github.io/mario_speedrun_2026/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ntuaha.github.io/mario_speedrun_2026/">
+<meta property="og:title" content="Super Mario Bros. in 88.8 Seconds, Explained Instruction by Instruction">
+<meta property="og:description" content="Mario's own coordinates become machine code, and two controllers choose where the CPU goes next. Inputs, code and a full video lesson.">
+<meta property="og:image" content="https://ntuaha.github.io/mario_speedrun_2026/media/social.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#222;--mute:#5c5c5c;--soft:#f5f5f5;--line:#ddd;--link:#1f5fbf}
+*{box-sizing:border-box}body{margin:0;font:17px/1.65 "Noto Sans",system-ui,sans-serif;color:var(--ink);background:#fff}
+h1,h2,h3{font-family:Jost,"Noto Sans",sans-serif;font-weight:500;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(2.1rem,5.6vw,3.5rem);margin:0 0 .5rem}h2{font-size:clamp(1.6rem,3.6vw,2.2rem);text-align:center;margin:0 0 1.2rem}h3{font-size:1.25rem;margin:0 0 .3rem}
+a{color:var(--link)}.w{max-width:960px;margin:0 auto;padding:0 20px}section{padding:3rem 0}.soft{background:var(--soft)}
+header{text-align:center;padding:3.5rem 0 2rem}.sub{font-size:1.2rem;color:var(--mute);margin:.2rem 0}
+.btns{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:1.4rem}
+.btns a{background:#363636;color:#fff;text-decoration:none;padding:.5rem 1.15rem;border-radius:99px;font-size:1rem}.btns a:hover{background:#111}
+a:focus-visible,video:focus-visible{outline:3px solid #ffb300;outline-offset:2px}
+video,img{display:block;width:100%;height:auto;border-radius:6px}figure{margin:0}figcaption{color:var(--mute);font-size:.95rem;margin-top:.5rem}
+.teaser{max-width:760px;margin:0 auto}.teaser figcaption{text-align:center;font-size:1.05rem;color:var(--ink)}
+.rail{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.2rem}
+.step{margin:0 0 2.4rem}.step p{margin:.2rem 0 .8rem}
+.t{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px;font-size:.97rem}th,td{text-align:left;padding:.6rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}td.n{white-space:nowrap;font-variant-numeric:tabular-nums}tr.me td{background:#fff6cc}
+code{background:#eee;padding:.05em .3em;border-radius:3px;font-size:.92em}pre{background:var(--soft);padding:1rem;overflow-x:auto;border-radius:6px;font-size:.88rem}
+footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--mute);font-size:.92rem}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>Super Mario Bros.<br>in 88.8 Seconds</h1>
+<p class="sub">How a drawing bug lets two controllers steer the CPU to the ending</p>
+<p class="sub"><a href="https://ntuaha.github.io/">ntuaha</a> · December 2026</p>
+<nav class="btns" aria-label="Project links">
+<a href="https://github.com/ntuaha/mario_speedrun_2026">Code</a><a href="#lesson">Video lesson</a><a href="#uncut">Uncut run</a><a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/README.md">Article</a><a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/README_zh.md" lang="zh-Hant">中文文章</a><a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/data/reconstructed.fm2">Input file</a>
+</nav></div></header>
+
+<section class="soft"><div class="w"><figure class="teaser">
+<video data-auto muted loop playsinline controls preload="metadata" poster="media/teaser.jpg" src="media/teaser.mp4" aria-label="The last part of the run, then the ending text over World 2-1"></video>
+<figcaption>The World 2-1 sign turns into 8-1, then the ending starts. Mario never sees Bowser. This is an input file replayed in an emulator, with no memory edited.</figcaption>
+</figure></div></section>
+
+<section><div class="w"><h2>Abstract</h2>
+<p>In December 2026 <a href="https://x.com/marionawfal/status/2136026594728722520">a video</a> spread of the 1985 game being finished in under 90 seconds. Its inputs were not published. We worked them out from its pictures and results, replayed them from power-on, and followed the CPU one instruction at a time.</p>
+<p>The cause is arbitrary code execution (ACE): the CPU ends up running game data as if it were a program. Too many screen updates overflow a list, a tile of blank sky becomes "36 vines", and erasing those vines damages a return address. The CPU then runs the X coordinates of three coin blocks, which happen to spell <code>JMP ($1F4A)</code>. That instruction reads its destination from the two controllers.</p>
+<p>Three emulator cores reach the ending on the same frame. It has not been tested on a real console.</p></div></section>
+
+<section class="soft"><div class="w"><h2>Is it the fastest?</h2>
+<p>It is the fastest run we could find that uses one unmodified cartridge from start to finish, as of 25 December 2026. It is not the shortest of any kind, and <strong>the route is not ours</strong>: we reproduced it from the viral video, so our time equals that video's.</p>
+<div class="t"><table><thead><tr><th>Run</th><th>Time</th><th>How</th></tr></thead><tbody>
+<tr><td><a href="https://tasvideos.org/8197S">OnehundredthCoin, #8197</a> (2023)</td><td class="n">1:16.97 from power-on</td><td>Swaps cartridges: code is first planted in memory by Super Mario Bros. 3. Submission marked cancelled</td></tr>
+<tr class="me"><td><strong>The viral run, reproduced here</strong></td><td class="n">88.8 s from first control<br>1:32.1 from power-on</td><td>One cartridge, two controllers, World 2-1</td></tr>
+<tr><td><a href="https://github.com/Kan18/smb1/blob/main/docs/memory-corruption.md">Sister run described by Kan18</a></td><td class="n">about 4 s later</td><td>Same overflow, different ending. Inputs not public</td></tr>
+<tr><td><a href="https://en.wikipedia.org/wiki/Super_Mario_Bros._speedrunning">Niftski, human record</a></td><td class="n">4:54.299</td><td>Played by a person, no ACE</td></tr>
+</tbody></table></div>
+<p>Rules and timing methods differ between these runs, so this is a guide, not a leaderboard.</p></div></section>
+
+<section><div class="w"><h2>How it works</h2>
+<div class="step"><h3>1. The draw list overflows</h3><p>The game queues screen changes in a list with 63 cells. Four enemies defeated together plus the timer fill 62. Breaking one brick writes past the end, and nothing checks.</p>
+<video data-auto muted loop playsinline controls preload="none" poster="media/overflow.jpg" src="media/overflow.mp4" aria-label="Captioned clip: the draw list overflows"></video></div>
+<div class="step"><h3>2. Blank sky becomes 36 vines</h3><p>The next column of the level now lands in the wrong place. Tile number 36, plain sky, falls on the cell that counts vines.</p>
+<video data-auto muted loop playsinline controls preload="none" poster="media/vines.jpg" src="media/vines.mp4" aria-label="Captioned clip: a sky tile lands on the vine counter"></video></div>
+<div class="step"><h3>3. The CPU runs coordinates, then reads the controllers</h3><p>Erasing the vines changes the return address from <code>$B98F</code> to <code>$008F</code>. The CPU walks into memory and meets <code>JMP ($1F4A)</code>. A + Select on controller 1 and A + Left on controller 2 make the destination <code>$82A0</code>: World 8.</p>
+<video data-auto muted loop playsinline controls preload="none" poster="media/jmp.jpg" src="media/jmp.mp4" aria-label="Captioned clip: the CPU runs coordinates and reads both controllers"></video></div>
+<p>A second JMP, 3.7 seconds later, goes to <code>$82E1</code> and switches the game to victory mode.</p></div></section>
+
+<section class="soft"><div class="w"><h2>Same frame, different buttons</h2>
+<p>Two controllers give 65,536 combinations, so we tried them all at the first JMP. It happens in 32,768 of them, and the game carries on in 9,301. Five of the results:</p>
+<div class="rail">
+<figure><video data-auto muted loop playsinline preload="none" poster="media/night.jpg" src="media/night.mp4" aria-label="World 2-1 at night"></video><figcaption><strong>2-1 at night.</strong> The game has no such level</figcaption></figure>
+<figure><video data-auto muted loop playsinline preload="none" poster="media/ice.jpg" src="media/ice.mp4" aria-label="World 2-1 in ice colours"></video><figcaption><strong>2-1 in ice.</strong> Needs Left + Right together</figcaption></figure>
+<figure><video data-auto muted loop playsinline preload="none" poster="media/clouds.jpg" src="media/clouds.mp4" aria-label="Mario is moved into the bonus sky"></video><figcaption><strong>Into the clouds</strong>, without climbing the vine</figcaption></figure>
+<figure><video data-auto muted loop playsinline preload="none" poster="media/flames.jpg" src="media/flames.mp4" aria-label="Bowser's flames in World 2-1"></video><figcaption><strong>Bowser's flames</strong>, without Bowser. Needs Left + Right together</figcaption></figure>
+<figure><video data-auto muted loop playsinline preload="none" poster="media/world129.jpg" src="media/world129.mp4" aria-label="World 129, drawn as a flag"></video><figcaption><strong>World 129.</strong> The number is drawn as a flag tile</figcaption></figure>
+</div>
+<figure style="margin-top:2rem"><img loading="lazy" src="media/targets_en.png" width="1280" height="720" alt="Map of all 65,536 controller combinations: where the game carries on, hangs or stops"><figcaption>Every address the first JMP can reach. Green means the game carries on.</figcaption></figure></div></section>
+
+<section><div class="w"><h2>Getting button presses out of a video</h2>
+<p>Each picture of the video is an answer key. For every frame, a search tries 24 button choices from each state it has kept, merges identical results, counts the pixels that differ, and keeps the best 400 to 50,000. Replayed from power-on, 7,055 of 7,134 pictures match.</p>
+<p>Controller 2 leaves no trace on screen, so its buttons were worked out from the result instead: only two addresses lead to World 8.</p>
+<figure><img loading="lazy" src="media/search_en.png" width="1280" height="720" alt="The search: try, merge, compare, keep the best"></figure></div></section>
+
+<section class="soft" id="lesson"><div class="w"><h2>The full lesson (22:50)</h2>
+<video controls playsinline preload="none" poster="media/smb_ace_lesson_en.jpg" src="media/smb_ace_lesson_en.mp4" aria-label="Full captioned lesson"></video>
+<p>From what a CPU does to the final JMP. No programming background needed. On-screen captions, no narration. <a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/video/smb_ace_lesson_zh.mp4">Chinese version</a></p></div></section>
+
+<section id="uncut"><div class="w"><h2>The uncut run (1:56)</h2>
+<div class="teaser"><video controls playsinline preload="none" poster="media/smb_2-1_ace_uncut.jpg" src="media/smb_2-1_ace_uncut.mp4" aria-label="Uncut run with game sound"></video></div>
+<p style="text-align:center">Power-on to ending, game picture and sound only.</p></div></section>
+
+<section class="soft"><div class="w"><h2>Credits and limits</h2>
+<ul><li>The first JMP was explained first in <a href="https://github.com/Kan18/smb1/blob/main/docs/memory-corruption.md">Kan18/smb1</a>, which we read before starting. That page credits the runs to the author of <a href="https://github.com/mikolalysenko/ratnes">ratnes</a>; we have not confirmed this ourselves.</li>
+<li>What this project adds: a replayable input file, the exact trigger, the second JMP that reaches the ending, and the map of destinations.</li>
+<li>Worlds 1-1 and 1-2 match <a href="https://tasvideos.org/1715M">HappyLee's TAS #1715</a>.</li>
+<li>The recovered inputs give the same pictures. They may differ from the author's file where nothing shows on screen.</li></ul>
+<h3>Cite</h3>
+<pre>@misc{ntuaha2026smbace,
+  author = {ntuaha},
+  title  = {Super Mario Bros. in 88.8 Seconds, Explained Instruction by Instruction},
+  year   = {2026},
+  url    = {https://ntuaha.github.io/mario_speedrun_2026/}
+}</pre></div></section>
+<footer><div class="w">An unofficial research and teaching project, not affiliated with Nintendo. Super Mario Bros. is a trademark of Nintendo. No ROM is distributed. Page layout inspired by the <a href="https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/">3D Gaussian Splatting</a> project page.</div></footer>
+<script>
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const v = document.querySelectorAll('video[data-auto]');
+if (still || !('IntersectionObserver' in window)) v.forEach(x => x.controls = true);
+else { const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.play().catch(() => { e.target.controls = true; }); else e.target.pause(); }), { threshold: .35 }); v.forEach(x => o.observe(x)); }
+</script>
+</body></html>
