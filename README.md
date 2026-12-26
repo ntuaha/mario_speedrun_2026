@@ -8,7 +8,7 @@ In December 2026 a video circulated of the NES game being finished in under 90 s
 
 > **Update, 27 December 2026: a faster run exists.** Mikola Lysenko's route in [ratnes](https://github.com/mikolalysenko/ratnes) ends inside World 1-2, in 3,416 frames (56.84 s from the first Start press, against 91.40 s for the 2-1 run here). It is explained in [docs/faster-1-2.md](docs/faster-1-2.md) and on [its own page](https://ntuaha.github.io/mario_speedrun_2026/1-2/). The rest of this article is still about the 2-1 run.
 
-**[Project page: short clips and full videos](https://ntuaha.github.io/mario_speedrun_2026/)**
+**[Project page: short clips and full videos](https://ntuaha.github.io/mario_speedrun_2026/)** | **[Timeline of human and machine speedruns](https://ntuaha.github.io/mario_speedrun_2026/timeline/)**
 
 Made with AI assistance: Claude Code, directed by ntuaha, helped write the tools, trace the CPU, and make the videos and this article. The key results can be rerun with the programs below.
 
@@ -16,6 +16,8 @@ Made with AI assistance: Claude Code, directed by ntuaha, helped write the tools
 
 | Video | Content |
 |---|---|
+| [The simple one (7:52)](https://ntuaha.github.io/mario_speedrun_2026/media/smb_simple_en.mp4), [Chinese](https://ntuaha.github.io/mario_speedrun_2026/media/smb_simple_zh.mp4) | **Start here if you are new.** Made so that children can follow: draw, read the buttons, do the jobs, repeat, and how ACE breaks into that loop |
+| [1-2 with other buttons (2:09)](https://ntuaha.github.io/mario_speedrun_2026/media/smb_1-2_other_inputs_en.mp4), [Chinese](https://ntuaha.github.io/mario_speedrun_2026/media/smb_1-2_other_inputs_zh.mp4) | The same way in, but to World 0-1, World F-1 and other odd places instead of the ending |
 | [smb_2-1_ace_uncut.mp4](video/smb_2-1_ace_uncut.mp4) | **Just watch the run** (1:56): uncut, game picture and sound only, from power-on to the ending at normal speed. It is an input file replayed in an emulator, not a person playing |
 | [smb_1-2_ace_uncut.mp4](video/smb_1-2_ace_uncut.mp4) | **The faster 1-2 run** (1:23), uncut |
 | [smb_1-2_explained_en.mp4](video/smb_1-2_explained_en.mp4), [Chinese](video/smb_1-2_explained_zh.mp4) | How the 1-2 run works (8:26), narrated |

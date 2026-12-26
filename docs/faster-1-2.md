@@ -42,6 +42,27 @@ We looked for improvements to this route and found none. These are search result
 
 Not tried: landing the data on another cell, overflowing the list sooner (even in 1-1), and other kinds of instruction.
 
+## Other inputs, other places
+
+Different controller bytes from frame 3,450 lead elsewhere. Each file in [`data/alt12/`](../data/alt12) is a full input file from power-on, made by `scripts/alt12.py`. [Video](https://ntuaha.github.io/mario_speedrun_2026/1-2/#other).
+
+| File | Result |
+|---|---|
+| `world0.txt` | World number 255, shown as World 0-1: Mario swims on land |
+| `worldF.txt` | World number 14, shown as F-1 |
+| `world41.txt` | World number 40: a purple coin room |
+| `bonus.txt` | A coin room, 20 to 51 coins |
+| `treetop.txt` | The 1-3 map under a 1-2 label |
+| `reel.txt` | "Quest is over", the world-select line and a blue sky on one screen |
+| `title.txt` | Back to the title screen, four instructions |
+| `gameover.txt` | Game over |
+
+Our emulator and NesHawk give the same state log for all eight. Three more scenes were left out because the emulators disagreed. These inputs need Up and Down pressed together and were not tested on a real console.
+
+`emu/alt.c` is the survey behind this: it writes each of the 32,768 program addresses into memory (an edit, not button presses) and sends the CPU there. 7,910 crash, 8,122 stop reading the controllers and 16,736 keep going, with 134 distinct pictures.
+
+[`lang/`](../lang) has a small check of the same kind of bug in Fortran and COBOL.
+
 ## Rerun
 
 ```sh

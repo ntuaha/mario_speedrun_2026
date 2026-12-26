@@ -12,10 +12,14 @@
 
 本專案有 AI 協助：由 ntuaha 主導，Claude Code 協助撰寫工具、追蹤 CPU，並製作影片和文章。主要結果都能用下面的程式重跑。
 
+**[人類與機器的速通時間線](https://ntuaha.github.io/mario_speedrun_2026/zh/timeline/)**
+
 **影片**
 
 | 影片 | 內容 |
 |---|---|
+| [簡單版（7 分 21 秒）](https://ntuaha.github.io/mario_speedrun_2026/media/smb_simple_zh.mp4)、[英文版](https://ntuaha.github.io/mario_speedrun_2026/media/smb_simple_en.mp4) | **第一次看從這裡開始。** 小學生也能跟：畫畫面、讀手把、做事、重複，以及 ACE 怎麼插進這個迴圈 |
+| [1-2 換別的按鍵（2 分 4 秒）](https://ntuaha.github.io/mario_speedrun_2026/media/smb_1-2_other_inputs_zh.mp4)、[英文版](https://ntuaha.github.io/mario_speedrun_2026/media/smb_1-2_other_inputs_en.mp4) | 同一個入口，不去結局，改去 0-1、F-1 等奇怪的地方 |
 | [smb_2-1_ace_uncut.mp4](video/smb_2-1_ace_uncut.mp4) | **直接看破關**（1 分 56 秒）：無剪輯，只有遊戲畫面和聲音，從開機到結局原速播完。這是在模擬器重播按鍵檔，不是真人遊玩 |
 | [smb_1-2_ace_uncut.mp4](video/smb_1-2_ace_uncut.mp4) | **更快的 1-2 版**（1 分 23 秒），無剪輯 |
 | [smb_1-2_explained_zh.mp4](video/smb_1-2_explained_zh.mp4)、[英文版](video/smb_1-2_explained_en.mp4) | 1-2 版怎麼做到的（7 分 28 秒，有旁白） |
