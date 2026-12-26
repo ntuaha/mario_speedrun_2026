@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>《超級瑪利歐兄弟》56.8 秒進結局：1-2 的更快版本</title>
+<meta name="description" content="更快的跑法在 1-2 就進結局：兩支手把每一幀打一條指令，CPU 直接執行。我們從開機重播，並逐步解釋原因。">
+<link rel="alternate" hreflang="en" href="https://ntuaha.github.io/mario_speedrun_2026/1-2/"><link rel="alternate" hreflang="zh-Hant" href="https://ntuaha.github.io/mario_speedrun_2026/zh/1-2/">
+<link rel="canonical" href="https://ntuaha.github.io/mario_speedrun_2026/zh/1-2/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://ntuaha.github.io/mario_speedrun_2026/zh/1-2/">
+<meta property="og:title" content="《超級瑪利歐兄弟》56.8 秒進結局：1-2 的更快版本"><meta property="og:description" content="更快的跑法在 1-2 就進結局：兩支手把每一幀打一條指令，CPU 直接執行。我們從開機重播，並逐步解釋原因。">
+<meta property="og:image" content="https://ntuaha.github.io/mario_speedrun_2026/media/code_zh.jpg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#222;--mute:#5c5c5c;--soft:#f5f5f5;--line:#ddd;--link:#1f5fbf}
+*{box-sizing:border-box}body{margin:0;font:17px/1.65 "Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:#fff}
+h1,h2,h3{font-family:Jost,"Noto Sans TC",sans-serif;font-weight:500;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(2.1rem,5.6vw,3.5rem);margin:0 0 .5rem}h2{font-size:clamp(1.6rem,3.6vw,2.2rem);text-align:center;margin:0 0 1.2rem}h3{font-size:1.25rem;margin:0 0 .3rem}
+a{color:var(--link)}.w{max-width:960px;margin:0 auto;padding:0 20px}section{padding:3rem 0}.soft{background:var(--soft)}
+header{text-align:center;padding:3.5rem 0 2rem}.sub{font-size:1.2rem;color:var(--mute);margin:.2rem 0}
+.btns{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:1.4rem}
+.btns a{background:#363636;color:#fff;text-decoration:none;padding:.5rem 1.15rem;border-radius:99px;font-size:1rem}.btns a:hover{background:#111}
+a:focus-visible,video:focus-visible{outline:3px solid #ffb300;outline-offset:2px}
+video,img{display:block;width:100%;height:auto;border-radius:6px}figure{margin:0}figcaption{color:var(--mute);font-size:.95rem;margin-top:.5rem}
+.teaser{max-width:760px;margin:0 auto}.teaser figcaption{text-align:center;font-size:1.05rem;color:var(--ink)}
+.rail{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.2rem}
+.step{margin:0 0 2.4rem}.step p{margin:.2rem 0 .8rem}
+.t{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px;font-size:.97rem}th,td{text-align:left;padding:.6rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}td.n{white-space:nowrap;font-variant-numeric:tabular-nums}tr.me td{background:#fff6cc}
+code{background:#eee;padding:.05em .3em;border-radius:3px;font-size:.92em}pre{background:var(--soft);padding:1rem;overflow-x:auto;border-radius:6px;font-size:.88rem}
+.lang{text-align:right;padding-top:.8rem}
+.new{background:#fff6cc;border-left:6px solid #ffb300;border-radius:6px;padding:1rem 1.2rem;margin:0 auto;max-width:760px}.new p{margin:0}
+footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--mute);font-size:.92rem}
+</style>
+</head>
+<body>
+<div class="lang"><div class="w"><a href="../../1-2/" lang="en">English</a> · <strong>繁體中文</strong></div></div>
+<header><div class="w">
+<h1>更快的版本：<br>1-2，56.8 秒</h1>
+<p class="sub">兩支手把變成鍵盤，每一幀打一條指令給 CPU 執行</p>
+<p class="sub">路線：<a href="https://github.com/mikolalysenko/ratnes">Mikola Lysenko</a>　重播與解說：<a href="https://ntuaha.github.io/">ntuaha</a>　2026 年 12 月</p>
+<nav class="btns" aria-label="連結"><a href="../">之前的 2-1 版</a><a href="#lesson">講解影片</a><a href="#uncut">無剪輯版</a><a href="https://github.com/mikolalysenko/ratnes/blob/main/runs/mario-3416.fm2">原作者的按鍵檔</a><a href="https://github.com/ntuaha/mario_speedrun_2026">程式碼</a></nav></div></header>
+
+<section class="soft"><div class="w"><figure class="teaser"><video data-auto muted loop playsinline controls preload="none" poster="../../media/race_zh.jpg" src="../../media/race_zh.mp4" aria-label="兩個版本從開機同時起跑"></video><figcaption>左：之前解析的 2-1 版。右：1-2 版。從開機同時播放，4 倍速。</figcaption></figure></div></section>
+
+<section><div class="w"><h2>快了多少</h2>
+<div class="t"><table><thead><tr><th>跑法</th><th>從第一次按 Start</th><th>從開機</th><th>說明</th></tr></thead><tbody>
+<tr class="me"><td><a href="https://github.com/mikolalysenko/ratnes/blob/main/runs/mario-3416.fm2">Mikola Lysenko, 3,416</a></td><td class="n">56.84 秒</td><td class="n">57.5 秒</td><td>1-2。12 月 25 日公開按鍵檔，本頁解釋的版本</td></tr>
+<tr><td><a href="https://x.com/AIOvernight/status/2136150562274000902">AIOvernight, 3,523</a></td><td class="n">58.62 秒</td><td class="n">59.3 秒</td><td>1-2。同樣的觸發，最後打的指令不同。我們也重播成功</td></tr>
+<tr><td><a href="https://x.com/MikolaLysenko/status/2136069235290055025">Mikola Lysenko, “sub 1 minute”</a></td><td class="n">約 59.7 秒</td><td class="n">—</td><td>1-2。長度由 AIOvernight 說的「快 66 幀」推算</td></tr>
+<tr><td><a href="../">之前的 2-1 版</a></td><td class="n">91.40 秒</td><td class="n">92.1 秒</td><td>從流傳影片反推按鍵重現。之前寫的 88.8 秒，是從瑪利歐可以操作時算起</td></tr>
+</tbody></table></div>
+<p>一開始讓我們注意到新版本的，是 <a href="https://x.com/TheDallasEats/status/2136191503898665098">TheDallasEats 的影片</a>（59.78 秒）。它回覆在 Lysenko 的貼文下，畫面路線幾乎相同，但沒有公開按鍵，所以我們不能確定是同一份。</p>
+<p>3,416 版是我們在 2026 年 12 月 27 日查得到最快的。新版本出現得很快，之後可能又被超過。</p></div></section>
+
+<section class="soft"><div class="w"><h2>怎麼做到的</h2>
+<div class="step"><h3>1. 同一個漏洞，寫到不同的格子</h3><p>要更新的畫面排在一張 63 格的清單裡。得分、金幣、磚塊擠在同一幀，寫到 86 格，後面的資料就寫錯地方。在 2-1 版，寫錯的資料落在藤蔓數量；這次是一塊磚的圖（編號 <code>47</code>）落在 <code>$03EE</code>。這一格記的是「用哪個磚塊位子」，正常只有 0 或 1，現在變成 71。</p><video data-auto muted loop playsinline controls preload="none" poster="../../media/overflow12_zh.jpg" src="../../media/overflow12_zh.mp4" aria-label="附字幕短片：清單滿出來"></video></div>
+<div class="step"><h3>2. 打破磚塊，就會改到別的記憶體</h3><p>磚塊位子變成 71 之後，打破磚塊時的資料會寫到很遠的地方。第一塊磚讓編號換成 70，順便把瑪利歐移到畫面左邊。第二塊磚把 <code>40</code> 寫進 <code>$1D</code>，也就是瑪利歐目前的動作。</p><video data-auto muted loop playsinline controls preload="none" poster="../../media/brick_zh.jpg" src="../../media/brick_zh.mp4" aria-label="附字幕短片：打破第一塊磚，瑪利歐移到左邊"></video></div>
+<div class="step"><h3>3. 為什麼中途要暫停</h3><p><code>$07BD</code> 開始的三格是音效的倒數，某一幀剛好是 <code>20 17 19</code>，當成指令就是 <code>JSR $1917</code>。但倒數每一幀都在變，等不到第二塊磚。暫停會停住音效，解除後還會再停約 42 幀，剛好夠瑪利歐打破第二塊磚。所以這 45 幀不是浪費。</p></div>
+<div class="step"><h3>4. CPU 走進資料區</h3><p>遊戲用瑪利歐的動作編號查表，決定執行哪段程式。<code>40</code> 號不存在，CPU 讀到表格外面，走進資料區，執行到剛才的 <code>20 17 19</code>，再執行得分數字的座標。那些座標剛好是一條指令，把「遊戲步驟」<code>$0772</code> 從 3 變成 6。第 6 步也不存在，這次表格外面寫的位址是 <code>$06FC</code>：兩支手把的按鍵。</p><video data-auto muted loop playsinline controls preload="none" poster="../../media/typed_zh.jpg" src="../../media/typed_zh.mp4" aria-label="附字幕短片：第二塊磚破掉，瑪利歐的動作變成 40"></video></div>
+<div class="step"><h3>5. 手把就是程式</h3><p>在 2-1 版，手把只提供一個目的地，CPU 去「讀」它。這一次 CPU 直接「執行」手把的按鍵：1P 的八顆按鍵是指令，2P 的是位址。每一幀一條，共七條。</p><video data-auto muted loop playsinline controls preload="none" poster="../../media/code_zh.jpg" src="../../media/code_zh.mp4" aria-label="附字幕短片：七條指令逐一輸入"></video></div>
+<div class="t"><table><thead><tr><th>幀</th><th>1P 2P</th><th>指令</th><th>作用</th></tr></thead><tbody><tr><td class="n">3,450</td><td class="n"><code>0E 8C</code></td><td class="n"><code>ASL $8C</code></td><td>$8C 乘以 2：50 → A0</td></tr><tr><td class="n">3,451</td><td class="n"><code>0E 8D</code></td><td class="n"><code>ASL $8D</code></td><td>$8D 乘以 2：C1 → 82。合起來是 $82A0</td></tr><tr><td class="n">3,452</td><td class="n"><code>EE 87</code></td><td class="n"><code>INC $87</code></td><td>$87 加 1：81 → 82，留給第二個位址</td></tr><tr><td class="n">3,453</td><td class="n"><code>0E 1D</code></td><td class="n"><code>ASL $1D</code></td><td>瑪利歐的動作 40 → 80，避免當機</td></tr><tr><td class="n">3,454</td><td class="n"><code>6C 8C</code></td><td class="n"><code>JMP ($008C)</code></td><td>去 $82A0：世界變成 8</td></tr><tr><td class="n">3,455</td><td class="n"><code>0E 86</code></td><td class="n"><code>ASL $86</code></td><td>瑪利歐的水平位置 77 → EE。合起來是 $82EE</td></tr><tr><td class="n">3,456</td><td class="n"><code>6C 86</code></td><td class="n"><code>JMP ($0086)</code></td><td>去 $82EE：模式變成 2，進入結局</td></tr></tbody></table></div>
+<p>ASL 是乘以 2，INC 是加 1。JMP 是叫 CPU 換到另一個位址執行，和瑪利歐的跳躍無關。這些按法需要上下同時按，一般的十字鍵按不出來。</p></div></section>
+
+<section><div class="w"><h2>還能更快嗎？</h2>
+<p>我們試著改良這條路線，<strong>沒有找到更快的</strong>。以下是搜尋的結果，不是證明。</p>
+<ul><li><strong>不要暫停</strong>：約 250 萬種走法都失敗。第二塊磚一破，磚塊音效那格就重設成 <code>1F</code>，CPU 讀到的不再是 <code>JSR $1917</code>。</li><li><strong>少打幾條指令</strong>：沒有一個位址能同時改世界和模式；一幀就完成的 65,536 種按法也都不行。在我們試過的指令種類裡，這個狀態最少要七條。</li><li><strong>更早觸發</strong>：第二塊磚最早在第 3,446 幀打破，比現在早 2 幀，但接著都當掉。原因之一是 CPU 會先經過 <code>$07BB</code>，也就是暫停音效的倒數，它要降到 <code>17</code> 才能安全通過，所以第二塊磚最快要在解除暫停後第 18 幀打破，而現在的版本正好就是第 18 幀。原因之二是執行完手把後，還會執行到瑪利歐的速度和重力。能撐下去的狀態，最早還是從第 3,450 幀開始打字，和現在一樣。這部分共試了超過 7,000 萬段走法。</li></ul>
+<p>還沒試過：讓資料落在別的格子、在更早的地方（甚至 1-1）塞爆清單、使用其他種類的指令。</p></div></section>
+
+<section class="soft"><div class="w"><h2>我們做了什麼，還有什麼不確定</h2>
+<ul><li>路線和按鍵檔不是我們的，出自 <a href="https://github.com/mikolalysenko/ratnes">ratnes</a>（MIT 授權）。作者註明 1-1 前半來自 <a href="https://tasvideos.org/1715M">HappyLee 的 TAS #1715</a>。</li><li>我們從開機重播，在自己寫的模擬器和 BizHawk 的 NesHawk 都於第 3,456 幀進入結局，並逐條追蹤了 CPU。上面的數值都是量到的。</li><li>還沒有在真正的主機上測試。</li><li><strong>有 AI 協助。</strong>由 ntuaha 主導，Claude Code 協助重播、追蹤、搜尋，並製作影片和網頁。</li></ul></div></section>
+
+<section id="watch"><div class="w"><h2>完整影片</h2>
+<div class="step" id="uncut"><h3>無剪輯版（1 分 23 秒）</h3><p>從開機到結局，只有遊戲畫面和聲音。</p>
+<video controls playsinline preload="none" poster="../../media/smb_1-2_ace_uncut.jpg" src="../../media/smb_1-2_ace_uncut.mp4" aria-label="無剪輯破關影片，有遊戲聲音"></video></div>
+<div class="step" id="lesson"><h3>講解（7 分 28 秒）</h3><p>有中文旁白（AI 語音）和字幕。想先了解 CPU 和記憶體，可以看<a href="../#lesson">完整教學</a>。</p>
+<video controls playsinline preload="none" poster="../../media/smb_1-2_explained_zh.jpg" src="../../media/smb_1-2_explained_zh.mp4" aria-label="講解影片，中文字幕"></video></div></div></section>
+<footer><div class="w">這是非官方的研究與教學專案，與任天堂無關。Super Mario Bros. 是任天堂的商標。本專案不提供 ROM。版型參考 <a href="https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/">3D Gaussian Splatting</a> 專案網頁。</div></footer>
+<script>
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const v = document.querySelectorAll('video[data-auto]');
+if (still || !('IntersectionObserver' in window)) v.forEach(x => x.controls = true);
+else { const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.play().catch(() => { e.target.controls = true; }); else e.target.pause(); }), { threshold: .35 }); v.forEach(x => o.observe(x)); }
+</script>
+</body></html>

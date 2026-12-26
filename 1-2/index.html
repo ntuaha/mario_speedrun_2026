@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Super Mario Bros. Ending in 56.8 Seconds: the Faster World 1-2 Run</title>
+<meta name="description" content="A faster run reaches the ending inside World 1-2. Each frame, two controllers type one CPU instruction. We replayed it from power-on and explain every step.">
+<link rel="alternate" hreflang="en" href="https://ntuaha.github.io/mario_speedrun_2026/1-2/"><link rel="alternate" hreflang="zh-Hant" href="https://ntuaha.github.io/mario_speedrun_2026/zh/1-2/">
+<link rel="canonical" href="https://ntuaha.github.io/mario_speedrun_2026/1-2/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://ntuaha.github.io/mario_speedrun_2026/1-2/">
+<meta property="og:title" content="Super Mario Bros. Ending in 56.8 Seconds: the Faster World 1-2 Run"><meta property="og:description" content="A faster run reaches the ending inside World 1-2. Each frame, two controllers type one CPU instruction. We replayed it from power-on and explain every step.">
+<meta property="og:image" content="https://ntuaha.github.io/mario_speedrun_2026/media/code_en.jpg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#222;--mute:#5c5c5c;--soft:#f5f5f5;--line:#ddd;--link:#1f5fbf}
+*{box-sizing:border-box}body{margin:0;font:17px/1.65 "Noto Sans",system-ui,sans-serif;color:var(--ink);background:#fff}
+h1,h2,h3{font-family:Jost,"Noto Sans",sans-serif;font-weight:500;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(2.1rem,5.6vw,3.5rem);margin:0 0 .5rem}h2{font-size:clamp(1.6rem,3.6vw,2.2rem);text-align:center;margin:0 0 1.2rem}h3{font-size:1.25rem;margin:0 0 .3rem}
+a{color:var(--link)}.w{max-width:960px;margin:0 auto;padding:0 20px}section{padding:3rem 0}.soft{background:var(--soft)}
+header{text-align:center;padding:3.5rem 0 2rem}.sub{font-size:1.2rem;color:var(--mute);margin:.2rem 0}
+.btns{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:1.4rem}
+.btns a{background:#363636;color:#fff;text-decoration:none;padding:.5rem 1.15rem;border-radius:99px;font-size:1rem}.btns a:hover{background:#111}
+a:focus-visible,video:focus-visible{outline:3px solid #ffb300;outline-offset:2px}
+video,img{display:block;width:100%;height:auto;border-radius:6px}figure{margin:0}figcaption{color:var(--mute);font-size:.95rem;margin-top:.5rem}
+.teaser{max-width:760px;margin:0 auto}.teaser figcaption{text-align:center;font-size:1.05rem;color:var(--ink)}
+.rail{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.2rem}
+.step{margin:0 0 2.4rem}.step p{margin:.2rem 0 .8rem}
+.t{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px;font-size:.97rem}th,td{text-align:left;padding:.6rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}td.n{white-space:nowrap;font-variant-numeric:tabular-nums}tr.me td{background:#fff6cc}
+code{background:#eee;padding:.05em .3em;border-radius:3px;font-size:.92em}pre{background:var(--soft);padding:1rem;overflow-x:auto;border-radius:6px;font-size:.88rem}
+.lang{text-align:right;padding-top:.8rem}
+.new{background:#fff6cc;border-left:6px solid #ffb300;border-radius:6px;padding:1rem 1.2rem;margin:0 auto;max-width:760px}.new p{margin:0}
+footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--mute);font-size:.92rem}
+</style>
+</head>
+<body>
+<div class="lang"><div class="w"><strong>English</strong> · <a href="../zh/1-2/" lang="zh-Hant">繁體中文</a></div></div>
+<header><div class="w">
+<h1>The faster run:<br>World 1-2, 56.8 seconds</h1>
+<p class="sub">Two controllers become a keyboard, typing one CPU instruction per frame</p>
+<p class="sub">Route by <a href="https://github.com/mikolalysenko/ratnes">Mikola Lysenko</a> · replay and explanation by <a href="https://ntuaha.github.io/">ntuaha</a> · December 2026</p>
+<nav class="btns" aria-label="Links"><a href="../">The earlier 2-1 run</a><a href="#lesson">Explainer video</a><a href="#uncut">Uncut run</a><a href="https://github.com/mikolalysenko/ratnes/blob/main/runs/mario-3416.fm2">Author's input file</a><a href="https://github.com/ntuaha/mario_speedrun_2026">Code</a></nav></div></header>
+
+<section class="soft"><div class="w"><figure class="teaser"><video data-auto muted loop playsinline controls preload="none" poster="../media/race_en.jpg" src="../media/race_en.mp4" aria-label="Both runs side by side from power-on"></video><figcaption>Left: the 2-1 run we explained before. Right: the 1-2 run. Both start at power-on, shown at 4x speed.</figcaption></figure></div></section>
+
+<section><div class="w"><h2>How much faster</h2>
+<div class="t"><table><thead><tr><th>Run</th><th>From first Start</th><th>From power-on</th><th>Notes</th></tr></thead><tbody>
+<tr class="me"><td><a href="https://github.com/mikolalysenko/ratnes/blob/main/runs/mario-3416.fm2">Mikola Lysenko, 3,416</a></td><td class="n">56.84 s</td><td class="n">57.5 s</td><td>World 1-2. Inputs published 25 December; explained here</td></tr>
+<tr><td><a href="https://x.com/AIOvernight/status/2136150562274000902">AIOvernight, 3,523</a></td><td class="n">58.62 s</td><td class="n">59.3 s</td><td>World 1-2. Same trigger, different typed instructions. We replayed it too</td></tr>
+<tr><td><a href="https://x.com/MikolaLysenko/status/2136069235290055025">Mikola Lysenko, “sub 1 minute”</a></td><td class="n">about 59.7 s</td><td class="n">—</td><td>World 1-2. Length worked out from AIOvernight's “66 frames improvement”</td></tr>
+<tr><td><a href="../">The earlier 2-1 run</a></td><td class="n">91.40 s</td><td class="n">92.1 s</td><td>Rebuilt from the viral video. The 88.8 s we quoted before counts from first control of Mario</td></tr>
+</tbody></table></div>
+<p>We first noticed the new route through <a href="https://x.com/TheDallasEats/status/2136191503898665098">a video by TheDallasEats</a> (59.78 s), posted as a reply to Lysenko. The route on screen is nearly the same, but its inputs are not public, so we cannot say it is the same file.</p>
+<p>The 3,416-frame run is the fastest we could find on 27 December 2026. New versions are appearing quickly, so it may already have been beaten.</p></div></section>
+
+<section class="soft"><div class="w"><h2>How it works</h2>
+<div class="step"><h3>1. The same bug, a different cell</h3><p>Screen updates wait in a list with 63 cells. Scores, a coin and a brick on the same frame push it to 86, and later data lands in the wrong place. In the 2-1 run it landed on the vine counter. Here a brick tile, number <code>47</code>, lands on <code>$03EE</code>: which brick slot to use. It should be 0 or 1. Now it is 71.</p><video data-auto muted loop playsinline controls preload="none" poster="../media/overflow12_en.jpg" src="../media/overflow12_en.mp4" aria-label="Captioned clip: the list overflows"></video></div>
+<div class="step"><h3>2. Every broken brick now rewrites memory</h3><p>With slot 71, breaking a brick writes far from where it should. The first brick switches the slot to 70 and, as a side effect, moves Mario to the left edge. The second writes <code>40</code> into <code>$1D</code>, the cell that holds Mario's current state.</p><video data-auto muted loop playsinline controls preload="none" poster="../media/brick_en.jpg" src="../media/brick_en.mp4" aria-label="Captioned clip: the first brick breaks and Mario moves to the left edge"></video></div>
+<div class="step"><h3>3. Why it pauses</h3><p>Three cells from <code>$07BD</code> count down sound effects. On one frame they read <code>20 17 19</code>, which as an instruction means <code>JSR $1917</code>. The counts change every frame, too soon for the second brick. Pausing freezes the sounds, and they stay frozen for about 42 frames after the game resumes: just long enough. The 45 paused frames are not wasted.</p></div>
+<div class="step"><h3>4. The CPU walks into the data</h3><p>The game looks up what to run from Mario's state. State <code>40</code> does not exist, so the CPU reads past the table and ends up in the data area, runs the <code>20 17 19</code>, then runs the screen positions of the score numbers. They happen to form an instruction that turns the game step, <code>$0772</code>, from 3 into 6. Step 6 does not exist either, and the address found past that table is <code>$06FC</code>: the buttons of the two controllers.</p><video data-auto muted loop playsinline controls preload="none" poster="../media/typed_en.jpg" src="../media/typed_en.mp4" aria-label="Captioned clip: the second brick breaks and Mario's state becomes 40"></video></div>
+<div class="step"><h3>5. The controllers are the program</h3><p>In the 2-1 run the controllers only gave a destination, and the CPU read it. Here the CPU runs the buttons themselves: player 1's eight buttons are the instruction and player 2's are the address. One per frame, seven in all.</p><video data-auto muted loop playsinline controls preload="none" poster="../media/code_en.jpg" src="../media/code_en.mp4" aria-label="Captioned clip: the seven instructions, one by one"></video></div>
+<div class="t"><table><thead><tr><th>Frame</th><th>1P 2P</th><th>Instruction</th><th>Effect</th></tr></thead><tbody><tr><td class="n">3,450</td><td class="n"><code>0E 8C</code></td><td class="n"><code>ASL $8C</code></td><td>double $8C: 50 → A0</td></tr><tr><td class="n">3,451</td><td class="n"><code>0E 8D</code></td><td class="n"><code>ASL $8D</code></td><td>double $8D: C1 → 82. Together: $82A0</td></tr><tr><td class="n">3,452</td><td class="n"><code>EE 87</code></td><td class="n"><code>INC $87</code></td><td>add 1 to $87: 81 → 82, for the second address</td></tr><tr><td class="n">3,453</td><td class="n"><code>0E 1D</code></td><td class="n"><code>ASL $1D</code></td><td>Mario's state 40 → 80, which avoids a crash</td></tr><tr><td class="n">3,454</td><td class="n"><code>6C 8C</code></td><td class="n"><code>JMP ($008C)</code></td><td>go to $82A0: World 8</td></tr><tr><td class="n">3,455</td><td class="n"><code>0E 86</code></td><td class="n"><code>ASL $86</code></td><td>Mario's horizontal position 77 → EE. Together: $82EE</td></tr><tr><td class="n">3,456</td><td class="n"><code>6C 86</code></td><td class="n"><code>JMP ($0086)</code></td><td>go to $82EE: mode 2, the ending</td></tr></tbody></table></div>
+<p>ASL doubles a number and INC adds 1. JMP sends the CPU to another address; it has nothing to do with Mario's jump. These inputs need Up and Down together, which a normal D-pad cannot do.</p></div></section>
+
+<section><div class="w"><h2>Can it be faster?</h2>
+<p>We tried to improve this route and <strong>found nothing faster</strong>. These are search results, not a proof.</p>
+<ul><li><strong>Skip the pause</strong>: about 2.5 million attempts, all failed. Breaking the second brick resets the brick sound cell to <code>1F</code>, so the CPU no longer finds <code>JSR $1917</code>.</li><li><strong>Type fewer instructions</strong>: no single address changes both the world and the mode, and none of the 65,536 one-frame inputs ends the game. With the kinds of instruction we tried, seven is the fewest from this state.</li><li><strong>Trigger it sooner</strong>: the second brick broke as early as frame 3,446, two frames sooner, but every such state crashed. One reason is that the CPU first passes <code>$07BB</code>, the countdown of the pause sound, which must fall to <code>17</code> to be safe. So the second brick has to break at least 18 frames after the game resumes, and the published run does it on exactly the 18th. Another is that after the buttons, the CPU also runs cells holding Mario's speed and gravity. The earliest states that survive still start typing on frame 3,450, the same as now. This part took more than 70 million attempts.</li></ul>
+<p>Not tried yet: landing the data on another cell, overflowing the list sooner (even in 1-1), and other kinds of instruction.</p></div></section>
+
+<section class="soft"><div class="w"><h2>What we did, and what is uncertain</h2>
+<ul><li>The route and inputs are not ours. They come from <a href="https://github.com/mikolalysenko/ratnes">ratnes</a> (MIT licence), whose notes credit the first part of 1-1 to <a href="https://tasvideos.org/1715M">HappyLee’s TAS #1715</a>.</li><li>We replayed it from power-on. Our own emulator and NesHawk in BizHawk both reach the ending on frame 3,456, and we traced the CPU instruction by instruction. The values above are measured.</li><li>It has not been tested on a real console.</li><li><strong>Made with AI assistance.</strong> Claude Code, directed by ntuaha, helped with the replay, tracing, search, videos and this page.</li></ul></div></section>
+
+<section id="watch"><div class="w"><h2>Watch in full</h2>
+<div class="step" id="uncut"><h3>The uncut run (1:23)</h3><p>Power-on to ending, game picture and sound only.</p>
+<video controls playsinline preload="none" poster="../media/smb_1-2_ace_uncut.jpg" src="../media/smb_1-2_ace_uncut.mp4" aria-label="Uncut run with game sound"></video></div>
+<div class="step" id="lesson"><h3>The explainer (8:26)</h3><p>English narration (AI-generated voice) and captions. New to CPUs and memory? Start with <a href="../#lesson">the full lesson</a>.</p>
+<video controls playsinline preload="none" poster="../media/smb_1-2_explained_en.jpg" src="../media/smb_1-2_explained_en.mp4" aria-label="Captioned explainer"></video></div></div></section>
+<footer><div class="w">An unofficial research and teaching project, not affiliated with Nintendo. Super Mario Bros. is a trademark of Nintendo. No ROM is distributed. Page layout inspired by the <a href="https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/">3D Gaussian Splatting</a> project page.</div></footer>
+<script>
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const v = document.querySelectorAll('video[data-auto]');
+if (still || !('IntersectionObserver' in window)) v.forEach(x => x.controls = true);
+else { const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.play().catch(() => { e.target.controls = true; }); else e.target.pause(); }), { threshold: .35 }); v.forEach(x => o.observe(x)); }
+</script>
+</body></html>

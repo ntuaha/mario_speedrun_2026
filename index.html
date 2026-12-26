@@ -33,6 +33,7 @@ video,img{display:block;width:100%;height:auto;border-radius:6px}figure{margin:0
 .t{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px;font-size:.97rem}th,td{text-align:left;padding:.6rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}td.n{white-space:nowrap;font-variant-numeric:tabular-nums}tr.me td{background:#fff6cc}
 code{background:#eee;padding:.05em .3em;border-radius:3px;font-size:.92em}pre{background:var(--soft);padding:1rem;overflow-x:auto;border-radius:6px;font-size:.88rem}
 .lang{text-align:right;padding-top:.8rem}
+.new{background:#fff6cc;border-left:6px solid #ffb300;border-radius:6px;padding:1rem 1.2rem;margin:0 auto;max-width:760px}.new p{margin:0}
 footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--mute);font-size:.92rem}
 </style>
 </head>
@@ -43,8 +44,10 @@ footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--mute);fo
 <p class="sub">How a drawing bug lets two controllers steer the CPU to the ending</p>
 <p class="sub"><a href="https://ntuaha.github.io/">ntuaha</a> · December 2026</p>
 <nav class="btns" aria-label="Project links">
-<a href="https://github.com/ntuaha/mario_speedrun_2026">Code</a><a href="#lesson">Video lesson</a><a href="#uncut">Uncut run</a><a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/README.md">Article</a><a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/data/reconstructed.fm2">Input file</a>
+<a href="https://github.com/ntuaha/mario_speedrun_2026">Code</a><a href="#lesson">Video lesson</a><a href="#uncut">Uncut run</a><a href="1-2/">Faster 1-2 run</a><a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/README.md">Article</a><a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/data/reconstructed.fm2">Input file</a>
 </nav></div></header>
+
+<section style="padding:0 0 2rem"><div class="w"><div class="new"><p><strong>Update, 27 December 2026: there is a faster run.</strong> Mikola Lysenko's new route ends inside World 1-2, about 35 seconds sooner. <a href="1-2/">See how it works, with a replay and a new video</a>. This page still explains the 2-1 run.</p></div></div></section>
 
 <section class="soft"><div class="w"><figure class="teaser">
 <video data-auto muted loop playsinline controls preload="metadata" poster="media/teaser.jpg" src="media/teaser.mp4" aria-label="The last part of the run, then the ending text over World 2-1"></video>
@@ -57,9 +60,10 @@ footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--mute);fo
 <p>Three emulator cores reach the ending on the same frame. It has not been tested on a real console.</p></div></section>
 
 <section class="soft"><div class="w"><h2>Is it the fastest?</h2>
-<p>It is the fastest run we could find that uses one unmodified cartridge from start to finish, as of 25 December 2026. It is not the shortest of any kind, and <strong>the route is not ours</strong>: we reproduced it from the viral video, so our time equals that video's.</p>
+<p><strong>No, not any more.</strong> This page used to call it the fastest run we could find on one unmodified cartridge. Faster runs that end in World 1-2 have since appeared, and <a href="1-2/">we explain them here</a>. <strong>The route on this page is not ours either</strong>: we reproduced it from the viral video, so our time equals that video's.</p>
 <div class="t"><table><thead><tr><th>Run</th><th>Time</th><th>How</th></tr></thead><tbody>
 <tr><td><a href="https://tasvideos.org/8197S">OnehundredthCoin, #8197</a> (2023)</td><td class="n">1:16.97 from power-on</td><td>Swaps cartridges: code is first planted in memory by Super Mario Bros. 3. Submission marked cancelled</td></tr>
+<tr><td><a href="https://github.com/mikolalysenko/ratnes/blob/main/runs/mario-3416.fm2">Mikola Lysenko, 3,416 frames</a> (<a href="1-2/">explained</a>)</td><td class="n">54.3 s from first control<br>57.5 s from power-on</td><td>One cartridge, two controllers, World 1-2. The fastest we could find on 27 December 2026</td></tr>
 <tr class="me"><td><strong>The viral run, reproduced here</strong></td><td class="n">88.8 s from first control<br>1:32.1 from power-on</td><td>One cartridge, two controllers, World 2-1</td></tr>
 <tr><td><a href="https://github.com/Kan18/smb1/blob/main/docs/memory-corruption.md">Sister run described by Kan18</a></td><td class="n">about 4 s later</td><td>Same overflow, different ending. Inputs not public</td></tr>
 <tr><td><a href="https://en.wikipedia.org/wiki/Super_Mario_Bros._speedrunning">Niftski, human record</a></td><td class="n">4:54.299</td><td>Played by a person, no ACE</td></tr>

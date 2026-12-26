@@ -33,6 +33,7 @@ video,img{display:block;width:100%;height:auto;border-radius:6px}figure{margin:0
 .t{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px;font-size:.97rem}th,td{text-align:left;padding:.6rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}td.n{white-space:nowrap;font-variant-numeric:tabular-nums}tr.me td{background:#fff6cc}
 code{background:#eee;padding:.05em .3em;border-radius:3px;font-size:.92em}pre{background:var(--soft);padding:1rem;overflow-x:auto;border-radius:6px;font-size:.88rem}
 .lang{text-align:right;padding-top:.8rem}
+.new{background:#fff6cc;border-left:6px solid #ffb300;border-radius:6px;padding:1rem 1.2rem;margin:0 auto;max-width:760px}.new p{margin:0}
 footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--mute);font-size:.92rem}
 </style>
 </head>
@@ -42,7 +43,9 @@ footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--mute);fo
 <h1>《超級瑪利歐兄弟》<br>88.8 秒破關</h1>
 <p class="sub">一個畫面更新的漏洞，讓兩支手把帶著 CPU 走進結局</p>
 <p class="sub"><a href="https://ntuaha.github.io/">ntuaha</a> · 2026 年 12 月</p>
-<nav class="btns" aria-label="專案連結"><a href="https://github.com/ntuaha/mario_speedrun_2026">程式碼</a><a href="#lesson">教學影片</a><a href="#uncut">無剪輯版</a><a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/README_zh.md">完整文章</a><a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/data/reconstructed.fm2">按鍵檔</a></nav></div></header>
+<nav class="btns" aria-label="專案連結"><a href="https://github.com/ntuaha/mario_speedrun_2026">程式碼</a><a href="#lesson">教學影片</a><a href="#uncut">無剪輯版</a><a href="1-2/">更快的 1-2 版</a><a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/README_zh.md">完整文章</a><a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/data/reconstructed.fm2">按鍵檔</a></nav></div></header>
+
+<section style="padding:0 0 2rem"><div class="w"><div class="new"><p><strong>2026 年 12 月 27 日更新：有更快的版本了。</strong>Mikola Lysenko 的新路線在 1-2 就進結局，快了約 35 秒。<a href="1-2/">看它怎麼做到的，附重播和新影片</a>。這一頁仍然解釋 2-1 的版本。</p></div></div></section>
 
 <section class="soft"><div class="w"><figure class="teaser"><video data-auto muted loop playsinline controls preload="metadata" poster="../media/teaser.jpg" src="../media/teaser.mp4" aria-label="破關的最後一段，接著在 2-1 的場景上出現結局文字"></video>
 <figcaption>畫面上的 2-1 變成 8-1，接著就進結局，瑪利歐從頭到尾沒遇到庫巴。這是在模擬器重播按鍵檔，沒有修改記憶體。</figcaption></figure></div></section>
@@ -53,9 +56,10 @@ footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--mute);fo
 <p>三個模擬器核心都在同一幀進入結局。還沒有在真正的主機上測試。</p></div></section>
 
 <section class="soft"><div class="w"><h2>這是最快的嗎？</h2>
-<p>從頭到尾只用一張沒改過的卡帶，這是我們查得到最快的（截至 2026 年 12 月 25 日）。但它不是所有方法中最短的，而且<strong>跑法不是我們發現的</strong>：我們重現的是流傳影片，所以時間和它相同。</p>
+<p><strong>現在不是了。</strong>這一頁原本寫，它是只用一張沒改過的卡帶、我們查得到最快的跑法。之後出現了在 1-2 就進結局的更快版本，<a href="1-2/">我們也做了解說</a>。<strong>這一頁的跑法也不是我們發現的</strong>：我們重現的是流傳影片，所以時間和它相同。</p>
 <div class="t"><table><thead><tr><th>跑法</th><th>時間</th><th>方法</th></tr></thead><tbody>
 <tr><td><a href="https://tasvideos.org/8197S">OnehundredthCoin，#8197</a>（2023）</td><td class="n">開機起 1:16.97</td><td>中途換卡帶：先用《超級瑪利歐兄弟 3》把程式放進記憶體。投稿已標為取消</td></tr>
+<tr><td><a href="https://github.com/mikolalysenko/ratnes/blob/main/runs/mario-3416.fm2">Mikola Lysenko，3,416 幀</a>（<a href="1-2/">解說</a>）</td><td class="n">可操作起 54.3 秒<br>開機起 57.5 秒</td><td>一張卡帶、兩支手把、1-2。2026 年 12 月 27 日查得到最快的</td></tr>
 <tr class="me"><td><strong>流傳影片，本專案重現</strong></td><td class="n">可操作起 88.8 秒<br>開機起 1:32.1</td><td>一張卡帶、兩支手把、2-1</td></tr>
 <tr><td><a href="https://github.com/Kan18/smb1/blob/main/docs/memory-corruption.md">Kan18 描述的另一支</a></td><td class="n">約慢 4 秒</td><td>同樣讓清單滿出來，但進結局的方式不同。按鍵沒有公開</td></tr>
 <tr><td><a href="https://en.wikipedia.org/wiki/Super_Mario_Bros._speedrunning">Niftski，真人紀錄</a></td><td class="n">4:54.299</td><td>真人遊玩，沒有用 ACE</td></tr></tbody></table></div>
