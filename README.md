@@ -6,6 +6,8 @@ In December 2026 a video circulated of the NES game being finished in under 90 s
 
 > **Source.** The mechanism of the first JMP was described first in [Kan18/smb1, "Memory corruption"](https://github.com/Kan18/smb1/blob/main/docs/memory-corruption.md). We had read it before starting. This project adds the recovered inputs, the exact trigger, and the second JMP, without which this run does not reach the ending. See [the comparison](#compared-with-kan18s-description).
 
+> **Update, 27 December 2026: a faster run exists.** Mikola Lysenko's route in [ratnes](https://github.com/mikolalysenko/ratnes) ends inside World 1-2, in 3,416 frames (56.84 s from the first Start press, against 91.40 s for the 2-1 run here). It is explained in [docs/faster-1-2.md](docs/faster-1-2.md) and on [its own page](https://ntuaha.github.io/mario_speedrun_2026/1-2/). The rest of this article is still about the 2-1 run.
+
 **[Project page: short clips and full videos](https://ntuaha.github.io/mario_speedrun_2026/)**
 
 Made with AI assistance: Claude Code, directed by ntuaha, helped write the tools, trace the CPU, and make the videos and this article. The key results can be rerun with the programs below.
@@ -15,6 +17,8 @@ Made with AI assistance: Claude Code, directed by ntuaha, helped write the tools
 | Video | Content |
 |---|---|
 | [smb_2-1_ace_uncut.mp4](video/smb_2-1_ace_uncut.mp4) | **Just watch the run** (1:56): uncut, game picture and sound only, from power-on to the ending at normal speed. It is an input file replayed in an emulator, not a person playing |
+| [smb_1-2_ace_uncut.mp4](video/smb_1-2_ace_uncut.mp4) | **The faster 1-2 run** (1:23), uncut |
+| [smb_1-2_explained_en.mp4](video/smb_1-2_explained_en.mp4), [Chinese](video/smb_1-2_explained_zh.mp4) | How the 1-2 run works (8:26), narrated |
 | [smb_ace_lesson_en.mp4](video/smb_ace_lesson_en.mp4) | The full lesson (29:32), narrated by an AI-generated voice, in the same order as this page. No programming background needed. The game pauses at each key moment, and the screen always shows where the CPU is and which step of the plan has been reached |
 | [smb_ace_lesson_zh.mp4](video/smb_ace_lesson_zh.mp4) | The same in Chinese |
 | [ace_explained_en.mp4](video/ace_explained_en.mp4), [Chinese](video/ace_explained_zh.mp4) | The short explainer (11:01), narrated, covering only how the ACE happens |

@@ -21,7 +21,12 @@ ZH = {   # 全是數字的十六進位，靠字幕前後文才分得出來
  "例如 48 不是四十八": "例如四八，不是四十八", "讀到 00 就停": "讀到零零就停", "位置的高位 22": "位置的高位，二二", "位置的低位 48": "位置的低位，四八", "同一個 48": "同一個四八", "（十六進位 24）": "，十六進位寫成二四", "改成 00": "改成零零", "50 07": "五零、零七", "20 7A": "二零、七 A ", "4C 99 00": "四 C 、九九、零零", "C9 04": " C 九、零四", "1010 0000": "一零一零、零零零零", "目前是 101": "目前是一零一", "A0 和 82": " A 零和八二", "寫入 82": "寫入八二", "2P 是 82": "2P 是八二",
  "4C 直接去": "四 C 直接去", "= 231（E7）": "等於 231", "221（DD）": "221", "29（1D）": "29", "2E（46 號，道具）": "二 E ，也就是 46 號，道具", "一律寫 JMP": "一律說 JMP", "先 1 再寫 0": "先一再寫零", "CPU 移到": "CPU 移到"}
 EN = {"Enemy 1's award takes 14 cells": "The first one takes 14 cells", "Enemy 2's award takes 14 cells": "The second, 14 more", "Enemy 3's award takes 14 cells": "The third", "Enemy 4's award takes 14 cells": "And the fourth", "example 48 is": "example, four eight is", "20 7A": "two zero, seven A", "stops at 00": "stops at zero zero", "position, 22.": "position, two two.", "low byte 48": "low byte, four eight,", "The same 48": "The same four eight", "(hex 24)": ", or two four in hexadecimal", "becomes 00": "becomes zero zero", "50 07": "five zero, zero seven,", "4C 99 00": "four C, nine nine, zero zero", "C9 04": "C nine, zero four", "1010 0000: 160,": "one zero one zero, zero zero zero zero. That is 160,", "so 82 is written": "so eight two is written", "and 82": "and eight two", "X = 231 (E7)": "X 231", "221 (DD)": "221", "29 (1D)": "29", "1D DD": "one D, D D,", "gives 1:": "gives one:", "1st read": "The first read", "2nd read": "The second read", "3rd read": "The third read"}
+# 1-2 版影片 (make_fast_video.py) 的十六進位
+ZH2 = {"$03EE 從 1": "磚塊編號從 1", "落在 $03EE": "落在記磚塊編號的那一格", "想要的 $1D": "想要的那一格，瑪利歐的動作", "得到 EE。$86": "得到第二個位址的右半邊。$86", "JMP 到 $82EE，": "JMP 到結局那段程式，", "20 17 19": "二零、一七、一九", "從 1 變成 47，": "從 1 變成四七，", "編號 47，": "編號四七，", "從 47 變成 46": "從四七變成四六", "變成 40。": "變成四零。", "得到 82。": "得到八二。", "變成 82，": "變成八二，", "改成 80，": "改成八零，", "91.40": "91.4", "EE。": "E、E。", "NesHawk": "Nes Hawk", "ratnes": "rat nes", "AIOvernight": "A I Overnight"}
+EN2 = {"becomes 82 too": "becomes eight two as well", "to get EE. $86 is": "to get E E. Cell $86 is", "20 17 19": "two zero, one seven, one nine", "from 1 to 47,": "from 1 to four seven,", "number 47,": "number four seven,", "from 47 to 46": "from four seven to four six", "becomes 40.": "becomes four zero.", "get 82.": "get eight two.", "becomes 82 ": "becomes eight two ", "state to 80,": "state to eight zero,", "91.40": "91.4", "World 1-1": "World 1-1", "NesHawk": "Nes Hawk", "AIOvernight": "A I Overnight"}
 def zh(t):
+    for a, b in ZH2.items(): t = t.replace(a, b)
+    t = re.sub(r"\$([0-9A-F]{2})(?![0-9A-F])", lambda m: " " + hz(m[1]) + " ", t)
     t = t.replace("Kan18", "Kan eighteen")
     for a, b in ZH.items(): t = t.replace(a, b)
     t = re.sub(r"\(?\$([0-9A-F]{4})\)?", lambda m: " " + hz(m[1]) + " ", t).replace("$ 開頭", "錢號開頭")
@@ -37,6 +42,8 @@ def zh(t):
     t = re.sub(r"(?<=[一-鿿，。、：；]) +(?=[一-鿿，。、：；])", "", t); t = re.sub(r" +", " ", t); t = re.sub(r"，+([。：，；])", r"\1", t).strip()
     return t if t[-1] in "。？！" else t + "。"
 def en(t):
+    for a, b in EN2.items(): t = t.replace(a, b)
+    t = re.sub(r"\$([0-9A-F]{2})(?![0-9A-F])", lambda m: he(m[1]), t)
     t = t.replace("Kan18", "Kan eighteen").replace("World -1", "World minus one").replace("In 2010 ", "In twenty ten, ").replace("By 2026 ", "By twenty twenty-six, ").replace("in 2024 ", "in twenty twenty-four ").replace("In 2025", "In twenty twenty-five").replace("In 2026", "In twenty twenty-six").replace("in 2014 ", "in twenty fourteen ").replace("In 2014", "In twenty fourteen").replace("So far 101,", "So far one zero one,")
     for a, b in EN.items(): t = t.replace(a, b)
     t = re.sub(r" \(\$([0-9A-F]{4})\)", lambda m: ", " + he(m[1]) + ",", t); t = re.sub(r"\$([0-9A-F]{4})", lambda m: he(m[1]), t).replace("starting with $", "starting with a dollar sign")

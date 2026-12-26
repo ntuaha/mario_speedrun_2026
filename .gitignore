@@ -19,3 +19,9 @@ levels.txt
 weird.tsv
 emu/second
 emu/pause
+emu/seek
+emu/focus
+emu/tail
+out/
+prefix.txt
+best_*.txt

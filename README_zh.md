@@ -6,6 +6,8 @@
 
 > **出處。** 第一次 JMP 的原理，最早由 [Kan18/smb1 的文件](https://github.com/Kan18/smb1/blob/main/docs/memory-corruption.md)寫出，本專案動手前就讀過。這裡補上的是：從影片反推的按鍵、確切的觸發條件，以及第二次 JMP。沒有第二次 JMP，這支影片進不了結局。詳見[對照](#和-kan18-文件的對照)。
 
+> **2026 年 12 月 27 日更新：有更快的版本了。** Mikola Lysenko 在 [ratnes](https://github.com/mikolalysenko/ratnes) 公開的路線，在 1-2 就進結局，共 3,416 幀（從第一次按 Start 算起 56.84 秒；這裡的 2-1 版是 91.40 秒）。解說在 [docs/faster-1-2.md](docs/faster-1-2.md) 和[新的網頁](https://ntuaha.github.io/mario_speedrun_2026/zh/1-2/)。這篇文章其餘部分仍然講 2-1 版。
+
 **[專案網頁：短片與完整影片可以直接看](https://ntuaha.github.io/mario_speedrun_2026/zh/)**
 
 本專案有 AI 協助：由 ntuaha 主導，Claude Code 協助撰寫工具、追蹤 CPU，並製作影片和文章。主要結果都能用下面的程式重跑。
@@ -15,6 +17,8 @@
 | 影片 | 內容 |
 |---|---|
 | [smb_2-1_ace_uncut.mp4](video/smb_2-1_ace_uncut.mp4) | **直接看破關**（1 分 56 秒）：無剪輯，只有遊戲畫面和聲音，從開機到結局原速播完。這是在模擬器重播按鍵檔，不是真人遊玩 |
+| [smb_1-2_ace_uncut.mp4](video/smb_1-2_ace_uncut.mp4) | **更快的 1-2 版**（1 分 23 秒），無剪輯 |
+| [smb_1-2_explained_zh.mp4](video/smb_1-2_explained_zh.mp4)、[英文版](video/smb_1-2_explained_en.mp4) | 1-2 版怎麼做到的（7 分 28 秒，有旁白） |
 | [smb_ace_lesson_zh.mp4](video/smb_ace_lesson_zh.mp4) | 完整課程（25 分 56 秒，有 AI 語音旁白），順序和這篇文章相同，不需要程式背景。遊戲會在關鍵處暫停，並一直標出 CPU 走到哪裡、計劃做到第幾步 |
 | [smb_ace_lesson_en.mp4](video/smb_ace_lesson_en.mp4) | 英文版 |
 | [ace_explained_zh.mp4](video/ace_explained_zh.mp4)、[英文版](video/ace_explained_en.mp4) | 短版講解（9 分 8 秒，有旁白），只講 ACE 發生的過程 |
