@@ -40,7 +40,7 @@ footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--mute);fo
 <h1>更快的版本：<br>1-2，56.8 秒</h1>
 <p class="sub">兩支手把變成鍵盤，每一幀打一條指令給 CPU 執行</p>
 <p class="sub">路線：<a href="https://github.com/mikolalysenko/ratnes">Mikola Lysenko</a>　重播與解說：<a href="https://ntuaha.github.io/">ntuaha</a>　2026 年 12 月</p>
-<nav class="btns" aria-label="連結"><a href="../">之前的 2-1 版</a><a href="#lesson">講解影片</a><a href="#uncut">無剪輯版</a><a href="https://github.com/mikolalysenko/ratnes/blob/main/runs/mario-3416.fm2">原作者的按鍵檔</a><a href="https://github.com/ntuaha/mario_speedrun_2026">程式碼</a></nav></div></header>
+<nav class="btns" aria-label="連結"><a href="../">之前的 2-1 版</a><a href="#lesson">講解影片</a><a href="#other">換別的按鍵</a><a href="../timeline/">速通時間線</a><a href="#uncut">無剪輯版</a><a href="https://github.com/mikolalysenko/ratnes/blob/main/runs/mario-3416.fm2">原作者的按鍵檔</a><a href="https://github.com/ntuaha/mario_speedrun_2026">程式碼</a></nav></div></header>
 
 <section class="soft"><div class="w"><figure class="teaser"><video data-auto muted loop playsinline controls preload="none" poster="../../media/race_zh.jpg" src="../../media/race_zh.mp4" aria-label="兩個版本從開機同時起跑"></video><figcaption>左：之前解析的 2-1 版。右：1-2 版。從開機同時播放，4 倍速。</figcaption></figure></div></section>
 
@@ -63,15 +63,22 @@ footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--mute);fo
 <div class="t"><table><thead><tr><th>幀</th><th>1P 2P</th><th>指令</th><th>作用</th></tr></thead><tbody><tr><td class="n">3,450</td><td class="n"><code>0E 8C</code></td><td class="n"><code>ASL $8C</code></td><td>$8C 乘以 2：50 → A0</td></tr><tr><td class="n">3,451</td><td class="n"><code>0E 8D</code></td><td class="n"><code>ASL $8D</code></td><td>$8D 乘以 2：C1 → 82。合起來是 $82A0</td></tr><tr><td class="n">3,452</td><td class="n"><code>EE 87</code></td><td class="n"><code>INC $87</code></td><td>$87 加 1：81 → 82，留給第二個位址</td></tr><tr><td class="n">3,453</td><td class="n"><code>0E 1D</code></td><td class="n"><code>ASL $1D</code></td><td>瑪利歐的動作 40 → 80，避免當機</td></tr><tr><td class="n">3,454</td><td class="n"><code>6C 8C</code></td><td class="n"><code>JMP ($008C)</code></td><td>去 $82A0：世界變成 8</td></tr><tr><td class="n">3,455</td><td class="n"><code>0E 86</code></td><td class="n"><code>ASL $86</code></td><td>瑪利歐的水平位置 77 → EE。合起來是 $82EE</td></tr><tr><td class="n">3,456</td><td class="n"><code>6C 86</code></td><td class="n"><code>JMP ($0086)</code></td><td>去 $82EE：模式變成 2，進入結局</td></tr></tbody></table></div>
 <p>ASL 是乘以 2，INC 是加 1。JMP 是叫 CPU 換到另一個位址執行，和瑪利歐的跳躍無關。這些按法需要上下同時按，一般的十字鍵按不出來。</p></div></section>
 
-<section><div class="w"><h2>還能更快嗎？</h2>
+<section id="other"><div class="w"><h2>換別的按鍵，會看到什麼？</h2>
+<p>同一個入口，只換第 3,450 幀以後的按鍵。CPU 先在記憶體拼出另一個位址，再 JMP 過去，就會出現結局以外的狀況。</p>
+<div class="step"><video controls playsinline preload="none" poster="../../media/smb_1-2_other_inputs_zh.jpg" src="../../media/smb_1-2_other_inputs_zh.mp4" aria-label="換按鍵的八個場景，有旁白和字幕"></video></div>
+<div class="t"><table><thead><tr><th>場景</th><th>打進去的指令</th><th>看到什麼</th><th>按鍵檔</th></tr></thead><tbody><tr><td>世界 0-1</td><td class="n">18 幀</td><td>世界號碼 255。加 1 顯示，繞回 0。瑪利歐在陸地上游泳</td><td><a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/data/alt12/world0.txt">world0.txt</a></td></tr><tr><td>世界 F-1</td><td class="n">18 幀</td><td>世界號碼 14。雲做的地板、黑色的天空</td><td><a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/data/alt12/worldF.txt">worldF.txt</a></td></tr><tr><td>世界號碼 40</td><td class="n">18 幀</td><td>紫色的金幣房間，連數字都顯示不出來</td><td><a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/data/alt12/world41.txt">world41.txt</a></td></tr><tr><td>金幣房間</td><td class="n">11 幀</td><td>不走水管就進去，之後遊戲恢復正常，可以繼續玩</td><td><a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/data/alt12/bonus.txt">bonus.txt</a></td></tr><tr><td>地圖換成 1-3</td><td class="n">10 幀</td><td>畫面仍寫 1-2</td><td><a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/data/alt12/treetop.txt">treetop.txt</a></td></tr><tr><td>寫字、換顏色</td><td class="n">23 幀</td><td>寫出 QUEST IS OVER 和 SELECT A WORLD，再把天空變藍</td><td><a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/data/alt12/reel.txt">reel.txt</a></td></tr><tr><td>回到標題</td><td class="n">4 幀</td><td>從卡帶的第一條指令重新執行，最高分還在</td><td><a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/data/alt12/title.txt">title.txt</a></td></tr><tr><td>GAME OVER</td><td class="n">11 幀</td><td>瑪利歐還有命</td><td><a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/data/alt12/gameover.txt">gameover.txt</a></td></tr></tbody></table></div>
+<p>我們先在自己寫的模擬器裡，把卡帶的 32,768 個位址全部當成目的地各試一次。約一半當機或停止更新，其餘出現 134 種不同畫面，多數變化很小。這次普查是直接改記憶體；表裡的場景則全部只靠手把，並在 BizHawk 的 NesHawk 走到相同的狀態。</p>
+<p>沒有採用的：在關卡裡貼上標題招牌、把整個畫面換成彩色圖案，還有世界號碼 35。這三個在兩個模擬器裡結果不同，真正的主機會怎樣，我們不知道。</p></div></section>
+
+<section class="soft"><div class="w"><h2>還能更快嗎？</h2>
 <p>我們試著改良這條路線，<strong>沒有找到更快的</strong>。以下是搜尋的結果，不是證明。</p>
 <ul><li><strong>不要暫停</strong>：約 250 萬種走法都失敗。第二塊磚一破，磚塊音效那格就重設成 <code>1F</code>，CPU 讀到的不再是 <code>JSR $1917</code>。</li><li><strong>少打幾條指令</strong>：沒有一個位址能同時改世界和模式；一幀就完成的 65,536 種按法也都不行。在我們試過的指令種類裡，這個狀態最少要七條。</li><li><strong>更早觸發</strong>：第二塊磚最早在第 3,446 幀打破，比現在早 2 幀，但接著都當掉。原因之一是 CPU 會先經過 <code>$07BB</code>，也就是暫停音效的倒數，它要降到 <code>17</code> 才能安全通過，所以第二塊磚最快要在解除暫停後第 18 幀打破，而現在的版本正好就是第 18 幀。原因之二是執行完手把後，還會執行到瑪利歐的速度和重力。能撐下去的狀態，最早還是從第 3,450 幀開始打字，和現在一樣。這部分共試了超過 7,000 萬段走法。</li></ul>
 <p>還沒試過：讓資料落在別的格子、在更早的地方（甚至 1-1）塞爆清單、使用其他種類的指令。</p></div></section>
 
-<section class="soft"><div class="w"><h2>我們做了什麼，還有什麼不確定</h2>
-<ul><li>路線和按鍵檔不是我們的，出自 <a href="https://github.com/mikolalysenko/ratnes">ratnes</a>（MIT 授權）。作者註明 1-1 前半來自 <a href="https://tasvideos.org/1715M">HappyLee 的 TAS #1715</a>。</li><li>我們從開機重播，在自己寫的模擬器和 BizHawk 的 NesHawk 都於第 3,456 幀進入結局，並逐條追蹤了 CPU。上面的數值都是量到的。</li><li>還沒有在真正的主機上測試。</li><li><strong>有 AI 協助。</strong>由 ntuaha 主導，Claude Code 協助重播、追蹤、搜尋，並製作影片和網頁。</li></ul></div></section>
+<section><div class="w"><h2>我們做了什麼，還有什麼不確定</h2>
+<ul><li>3,416 幀的路線和按鍵檔不是我們的，出自 <a href="https://github.com/mikolalysenko/ratnes">ratnes</a>（MIT 授權）。作者註明 1-1 前半來自 <a href="https://tasvideos.org/1715M">HappyLee 的 TAS #1715</a>。</li><li>我們從開機重播，在自己寫的模擬器和 BizHawk 的 NesHawk 都於第 3,456 幀進入結局，並逐條追蹤了 CPU。上面的數值都是量到的。</li><li>還沒有在真正的主機上測試。</li><li><strong>有 AI 協助。</strong>由 ntuaha 主導，Claude Code 協助重播、追蹤、搜尋，並製作影片和網頁。</li></ul></div></section>
 
-<section id="watch"><div class="w"><h2>完整影片</h2>
+<section class="soft" id="watch"><div class="w"><h2>完整影片</h2>
 <div class="step" id="uncut"><h3>無剪輯版（1 分 23 秒）</h3><p>從開機到結局，只有遊戲畫面和聲音。</p>
 <video controls playsinline preload="none" poster="../../media/smb_1-2_ace_uncut.jpg" src="../../media/smb_1-2_ace_uncut.mp4" aria-label="無剪輯破關影片，有遊戲聲音"></video></div>
 <div class="step" id="lesson"><h3>講解（7 分 28 秒）</h3><p>有中文旁白（AI 語音）和字幕。想先了解 CPU 和記憶體，可以看<a href="../#lesson">完整教學</a>。</p>
