@@ -6,6 +6,8 @@ In December 2026 a video circulated of the NES game being finished in under 90 s
 
 > **Source.** The mechanism of the first JMP was described first in [Kan18/smb1, "Memory corruption"](https://github.com/Kan18/smb1/blob/main/docs/memory-corruption.md). We had read it before starting. This project adds the recovered inputs, the exact trigger, and the second JMP, without which this run does not reach the ending. See [the comparison](#compared-with-kan18s-description).
 
+> **New, 28 December 2026: a neural network that plays 1-1 by itself.** The idea and the original work are by [Will Echols](https://echo.ls/smb1-ace/); the way in is [Mikola Lysenko](https://github.com/mikolalysenko/ratnes)'s 1-2 exploit. Ours is a rebuild with our own code and weights: [page and video](https://ntuaha.github.io/mario_speedrun_2026/neural-net/), [code](nn/).
+
 > **Update, 27 December 2026: a faster run exists.** Mikola Lysenko's route in [ratnes](https://github.com/mikolalysenko/ratnes) ends inside World 1-2, in 3,416 frames (56.84 s from the first Start press, against 91.40 s for the 2-1 run here). It is explained in [docs/faster-1-2.md](docs/faster-1-2.md) and on [its own page](https://ntuaha.github.io/mario_speedrun_2026/1-2/). The rest of this article is still about the 2-1 run.
 
 **[Project page: short clips and full videos](https://ntuaha.github.io/mario_speedrun_2026/)** | **[Timeline of human and machine speedruns](https://ntuaha.github.io/mario_speedrun_2026/timeline/)**
