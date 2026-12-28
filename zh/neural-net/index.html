@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Will Echols 的構想：用手把把神經網路放進瑪利歐（重現）</title>
+<meta name="description" content="構想與原作：Will Echols。1-2 漏洞與按鍵：Mikola Lysenko。這一頁是重現：網路用手把載入後，自己走完 1-1。">
+<link rel="alternate" hreflang="en" href="https://ntuaha.github.io/mario_speedrun_2026/neural-net/"><link rel="alternate" hreflang="zh-Hant" href="https://ntuaha.github.io/mario_speedrun_2026/zh/neural-net/">
+<link rel="canonical" href="https://ntuaha.github.io/mario_speedrun_2026/zh/neural-net/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://ntuaha.github.io/mario_speedrun_2026/zh/neural-net/">
+<meta property="og:title" content="Will Echols 的構想：用手把把神經網路放進瑪利歐（重現）"><meta property="og:description" content="構想與原作：Will Echols。1-2 漏洞與按鍵：Mikola Lysenko。這一頁是重現：網路用手把載入後，自己走完 1-1。">
+<meta property="og:image" content="https://ntuaha.github.io/mario_speedrun_2026/media/smb_1-1_neural_net_zh.jpg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#222;--mute:#5c5c5c;--soft:#f5f5f5;--line:#ddd;--link:#1f5fbf}
+*{box-sizing:border-box}body{margin:0;font:17px/1.65 "Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:#fff}
+h1,h2,h3{font-family:Jost,"Noto Sans TC",sans-serif;font-weight:500;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(2.1rem,5.6vw,3.5rem);margin:0 0 .5rem}h2{font-size:clamp(1.6rem,3.6vw,2.2rem);text-align:center;margin:0 0 1.2rem}h3{font-size:1.25rem;margin:0 0 .3rem}
+a{color:var(--link)}.w{max-width:960px;margin:0 auto;padding:0 20px}section{padding:3rem 0}.soft{background:var(--soft)}
+header{text-align:center;padding:3.5rem 0 2rem}.sub{font-size:1.2rem;color:var(--mute);margin:.2rem 0}
+.btns{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:1.4rem}
+.btns a{background:#363636;color:#fff;text-decoration:none;padding:.5rem 1.15rem;border-radius:99px;font-size:1rem}.btns a:hover{background:#111}
+a:focus-visible,video:focus-visible{outline:3px solid #ffb300;outline-offset:2px}
+video,img{display:block;width:100%;height:auto;border-radius:6px}figure{margin:0}figcaption{color:var(--mute);font-size:.95rem;margin-top:.5rem}
+.teaser{max-width:760px;margin:0 auto}.teaser figcaption{text-align:center;font-size:1.05rem;color:var(--ink)}
+.rail{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.2rem}
+.step{margin:0 0 2.4rem}.step p{margin:.2rem 0 .8rem}
+.t{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px;font-size:.97rem}th,td{text-align:left;padding:.6rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}td.n{white-space:nowrap;font-variant-numeric:tabular-nums}tr.me td{background:#fff6cc}
+code{background:#eee;padding:.05em .3em;border-radius:3px;font-size:.92em}pre{background:var(--soft);padding:1rem;overflow-x:auto;border-radius:6px;font-size:.88rem}
+.lang{text-align:right;padding-top:.8rem}
+.new{background:#fff6cc;border-left:6px solid #ffb300;border-radius:6px;padding:1rem 1.2rem;margin:0 auto;max-width:760px}.new p{margin:0}
+footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--mute);font-size:.92rem}
+</style>
+</head>
+<body>
+<div class="lang"><div class="w"><a href="../../neural-net/" lang="en">English</a> · <strong>繁體中文</strong></div></div>
+<header><div class="w">
+<h1>瑪利歐自己玩：<br>把神經網路打進遊戲</h1>
+<p class="sub">原作與構想：<strong><a href="https://echo.ls/smb1-ace/">Will Echols</a></strong></p>
+<p class="sub">1-2 漏洞與按鍵：<strong><a href="https://github.com/mikolalysenko/ratnes">Mikola Lysenko</a></strong></p>
+<p class="sub">這一頁是 <a href="https://ntuaha.github.io/">ntuaha</a> 的重現 · 2026 年 12 月</p>
+<nav class="btns" aria-label="連結"><a href="https://echo.ls/smb1-ace/">看原作</a><a href="#video">重現影片</a><a href="#how">怎麼運作</a><a href="../1-2/">1-2 漏洞說明</a><a href="https://github.com/ntuaha/mario_speedrun_2026/tree/main/nn">程式碼</a></nav></div></header>
+
+<section class="soft" id="credit"><div class="w"><h2>誰做了什麼</h2>
+<div class="t"><table><thead><tr><th>內容</th><th>是誰的</th><th>說明</th></tr></thead><tbody><tr><td>用 ACE 把神經網路放進初代瑪利歐，讓它自己玩</td><td><strong><a href="https://echo.ls/smb1-ace/">Will Echols</a></strong></td><td>原作與構想。<a href="https://x.com/will_echols/status/2137054072922345874">原貼文與影片</a></td></tr><tr><td>1-2 的漏洞路線，以及這裡前 3,450 幀的按鍵</td><td><strong><a href="https://github.com/mikolalysenko/ratnes">Mikola Lysenko</a></strong></td><td>ratnes，MIT 授權。1-1 前半出自 HappyLee 的 TAS #1715</td></tr><tr><td>這一頁的載入器、網路程式、權重和影片</td><td>ntuaha</td><td>看了 Will Echols 的影片後重做，有 Claude Code 協助</td></tr></tbody></table></div>
+<p>這個點子不是我們的。請先看 <a href='https://echo.ls/smb1-ace/'>Will Echols 的說明和影片</a>。</p></div></section>
+
+<section id="video"><div class="w"><h2>重現影片</h2><figure><video controls playsinline preload="none" poster="../../media/smb_1-1_neural_net_zh.jpg" src="../../media/smb_1-1_neural_net_zh.mp4" aria-label="重現影片，有遊戲聲音和文字說明，沒有旁白"></video>
+<figcaption>2 分 21 秒，有遊戲聲音和文字說明。畫面上的方框是網路正在看的位置，紅色表示那裡是實心。遊戲在說明時會暫停。</figcaption></figure></div></section>
+
+<section class="soft" id="how"><div class="w"><h2>怎麼運作</h2>
+<div class="step"><h3>1. 取得控制權（0–57 秒）</h3><p>照 Mikola Lysenko 的按鍵走到 1-2。漏洞觸發後，遊戲會把兩支手把的按鍵當成程式碼執行。<a href="../1-2/">原理在這裡</a>。</p></div>
+<div class="step"><h3>2. 拼出載入器</h3><p>每幀只能執行一條指令。用乘 2、除 2、加 1、減 1，把記憶體裡 25 格的數值改成一支小程式。</p></div>
+<div class="step"><h3>3. 收下網路（到 64.6 秒）</h3><p>載入器每幀收 1 byte，共 215 bytes。其中網路的程式佔 128 bytes，四個方框的位置和權重佔 12 bytes。</p></div>
+<div class="step"><h3>4. 放開手把</h3><p>遊戲重新開始 1-1。每一幀，網路先把看到的東西乘上權重再加起來，總和小於 0 就按 A。右和 B 一直按著。第 95.5 秒碰到旗桿。</p></div>
+<p>權重是事先在電腦上用演化法找到的。遊戲裡只負責計算，不會學習。</p></div></section>
+
+<section><div class="w"><h2>真的是網路在玩嗎</h2>
+<p>我們拿掉網路的一部分，再用同樣的方式載入。數字是瑪利歐走到的位置，旗桿在 3161。</p>
+<div class="t"><table><thead><tr><th>改了什麼</th><th>結果</th></tr></thead><tbody><tr><td>完整的網路</td><td>過關</td></tr><tr><td>權重全部改成 0</td><td>在 313 死亡</td></tr><tr><td>拿掉敵人輸入</td><td>在 309 死亡</td></tr><tr><td>拿掉全部地圖方框</td><td>在 1408 死亡</td></tr><tr><td>拿掉「正在上升」</td><td>卡在 596</td></tr><tr><td>拿掉「在空中」</td><td>卡在 436</td></tr><tr><td>只拿掉方框 2</td><td>仍然過關，這個輸入沒有作用</td></tr></tbody></table></div>
+<p>載入前多等 0 到 38 幀，共 20 種時機，全部過關。</p></div></section>
+
+<section class="soft"><div class="w"><h2>和原作的差別</h2>
+<div class="t"><table><thead><tr><th></th><th>Will Echols 的原作</th><th>這裡的重現</th></tr></thead><tbody><tr><td>載入</td><td>從 1-2 的漏洞開始，用兩支手把傳程式</td><td>相同</td></tr><tr><td>小型網路</td><td>4 個輸入的量化感知器</td><td>7 種輸入的感知器：4 個地圖方框、敵人、上升、在空中</td></tr><tr><td>Transformer</td><td>他也做了一個小型 Transformer</td><td>沒有做</td></tr><tr><td>程式碼與按鍵檔</td><td>我們沒查到公開版本</td><td><a href="https://github.com/ntuaha/mario_speedrun_2026/tree/main/nn">公開</a></td></tr></tbody></table></div></div></section>
+
+<section><div class="w"><h2>限制</h2><ul>
+<li>只用 1-1 訓練，不能說它會玩別的關卡。</li>
+<li>在自己寫的模擬器和 BizHawk 的 NesHawk 都從開機重播成功，抽查的 153 個時間點完全相同。還沒有在真正的主機上測試。</li>
+<li><strong>有 AI 協助。</strong>由 ntuaha 主導，Claude Code 協助寫程式、訓練、測試，並製作影片和網頁。</li></ul></div></section>
+<footer><div class="w">這是非官方的研究與教學專案，與任天堂無關。Super Mario Bros. 是任天堂的商標。本專案不提供 ROM。版型參考 <a href="https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/">3D Gaussian Splatting</a> 專案網頁。</div></footer>
+<script>
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const v = document.querySelectorAll('video[data-auto]');
+if (still || !('IntersectionObserver' in window)) v.forEach(x => x.controls = true);
+else { const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.play().catch(() => { e.target.controls = true; }); else e.target.pause(); }), { threshold: .35 }); v.forEach(x => o.observe(x)); }
+</script>
+</body></html>
