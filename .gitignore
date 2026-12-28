@@ -25,3 +25,5 @@ emu/tail
 out/
 prefix.txt
 best_*.txt
+nn/final
+tmp/

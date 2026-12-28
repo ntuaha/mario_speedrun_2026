@@ -6,6 +6,8 @@
 
 > **出處。** 第一次 JMP 的原理，最早由 [Kan18/smb1 的文件](https://github.com/Kan18/smb1/blob/main/docs/memory-corruption.md)寫出，本專案動手前就讀過。這裡補上的是：從影片反推的按鍵、確切的觸發條件，以及第二次 JMP。沒有第二次 JMP，這支影片進不了結局。詳見[對照](#和-kan18-文件的對照)。
 
+> **2026 年 12 月 29 日新增：神經網路從 1-1 自己玩到破關。** 沿用 [Will Echols](https://echo.ls/smb1-ace/) 的構想和 [Mikola Lysenko](https://github.com/mikolalysenko/ratnes) 的漏洞，用 13 個小網路走傳送路線到 8-4：[網頁與影片](https://ntuaha.github.io/mario_speedrun_2026/zh/neural-net/#full)、[程式碼](nn/)。只在模擬器測過。
+
 > **2026 年 12 月 28 日新增：神經網路自己玩 1-1。** 構想與原作是 [Will Echols](https://echo.ls/smb1-ace/)，入口是 [Mikola Lysenko](https://github.com/mikolalysenko/ratnes) 的 1-2 漏洞。這裡是重現，程式和權重是自己做的：[網頁與影片](https://ntuaha.github.io/mario_speedrun_2026/zh/neural-net/)、[程式碼](nn/)。
 
 > **2026 年 12 月 27 日更新：有更快的版本了。** Mikola Lysenko 在 [ratnes](https://github.com/mikolalysenko/ratnes) 公開的路線，在 1-2 就進結局，共 3,416 幀（從第一次按 Start 算起 56.84 秒；這裡的 2-1 版是 91.40 秒）。解說在 [docs/faster-1-2.md](docs/faster-1-2.md) 和[新的網頁](https://ntuaha.github.io/mario_speedrun_2026/zh/1-2/)。這篇文章其餘部分仍然講 2-1 版。
