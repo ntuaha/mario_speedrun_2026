@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Will Echols's idea, rebuilt: a neural network typed into Super Mario Bros.</title>
-<meta name="description" content="Original idea and work: Will Echols. World 1-2 exploit and inputs: Mikola Lysenko. This page is a rebuild: the network is loaded by controller, then clears 1-1 by itself.">
+<meta name="description" content="Original idea and work: Will Echols. World 1-2 exploit and inputs: Mikola Lysenko. This page is a rebuild: the network is loaded by controller and clears 1-1 by itself, then 13 small networks play on to the ending.">
 <link rel="alternate" hreflang="en" href="https://ntuaha.github.io/mario_speedrun_2026/neural-net/"><link rel="alternate" hreflang="zh-Hant" href="https://ntuaha.github.io/mario_speedrun_2026/zh/neural-net/">
 <link rel="canonical" href="https://ntuaha.github.io/mario_speedrun_2026/neural-net/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://ntuaha.github.io/mario_speedrun_2026/neural-net/">
-<meta property="og:title" content="Will Echols's idea, rebuilt: a neural network typed into Super Mario Bros."><meta property="og:description" content="Original idea and work: Will Echols. World 1-2 exploit and inputs: Mikola Lysenko. This page is a rebuild: the network is loaded by controller, then clears 1-1 by itself.">
+<meta property="og:title" content="Will Echols's idea, rebuilt: a neural network typed into Super Mario Bros."><meta property="og:description" content="Original idea and work: Will Echols. World 1-2 exploit and inputs: Mikola Lysenko. This page is a rebuild: the network is loaded by controller and clears 1-1 by itself, then 13 small networks play on to the ending.">
 <meta property="og:image" content="https://ntuaha.github.io/mario_speedrun_2026/media/smb_1-1_neural_net_en.jpg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,23 +41,34 @@ footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--mute);fo
 <p class="sub">Original idea and work by <strong><a href="https://echo.ls/smb1-ace/">Will Echols</a></strong></p>
 <p class="sub">World 1-2 exploit and inputs by <strong><a href="https://github.com/mikolalysenko/ratnes">Mikola Lysenko</a></strong></p>
 <p class="sub">This page is a rebuild by <a href="https://ntuaha.github.io/">ntuaha</a> · December 2026</p>
-<nav class="btns" aria-label="Links"><a href="https://echo.ls/smb1-ace/">See the original</a><a href="#video">Rebuild video</a><a href="#how">How it works</a><a href="../1-2/">The 1-2 exploit</a><a href="https://github.com/ntuaha/mario_speedrun_2026/tree/main/nn">Code</a></nav></div></header>
+<nav class="btns" aria-label="Links"><a href="https://echo.ls/smb1-ace/">See the original</a><a href="#video">Rebuild: 1-1</a><a href="#full">Extension: to the ending</a><a href="#how">How it works</a><a href="../1-2/">The 1-2 exploit</a><a href="https://github.com/ntuaha/mario_speedrun_2026/tree/main/nn">Code</a></nav></div></header>
 
 <section class="soft" id="credit"><div class="w"><h2>Who did what</h2>
-<div class="t"><table><thead><tr><th>What</th><th>Whose</th><th>Notes</th></tr></thead><tbody><tr><td>Running a neural network inside Super Mario Bros. through ACE, so the game plays itself</td><td><strong><a href="https://echo.ls/smb1-ace/">Will Echols</a></strong></td><td>Original idea and work. <a href="https://x.com/will_echols/status/2137054072922345874">Original post and video</a></td></tr><tr><td>The World 1-2 exploit route, and the first 3,450 frames of input used here</td><td><strong><a href="https://github.com/mikolalysenko/ratnes">Mikola Lysenko</a></strong></td><td>ratnes, MIT licence. Its first part of 1-1 comes from HappyLee's TAS #1715</td></tr><tr><td>The loader, network code, weights and video on this page</td><td>ntuaha</td><td>Rebuilt after watching Will Echols's video, with help from Claude Code</td></tr></tbody></table></div>
+<div class="t"><table><thead><tr><th>What</th><th>Whose</th><th>Notes</th></tr></thead><tbody><tr><td>Running a neural network inside Super Mario Bros. through ACE, so the game plays itself</td><td><strong><a href="https://echo.ls/smb1-ace/">Will Echols</a></strong></td><td>Original idea and work. <a href="https://x.com/will_echols/status/2137054072922345874">Original post and video</a></td></tr><tr><td>The World 1-2 exploit route, and the first 3,450 frames of input used here</td><td><strong><a href="https://github.com/mikolalysenko/ratnes">Mikola Lysenko</a></strong></td><td>ratnes, MIT licence. Its first part of 1-1 comes from HappyLee's TAS #1715</td></tr><tr><td>The loader, network code, weights and videos on this page, and the extension to the ending</td><td>ntuaha</td><td>Rebuilt after watching Will Echols's video, with help from Claude Code</td></tr></tbody></table></div>
 <p>The idea is not ours. Please see <a href='https://echo.ls/smb1-ace/'>Will Echols's write-up and videos</a> first.</p></div></section>
 
-<section id="video"><div class="w"><h2>The rebuild</h2><figure><video controls playsinline preload="none" poster="../media/smb_1-1_neural_net_en.jpg" src="../media/smb_1-1_neural_net_en.mp4" aria-label="Rebuild video with game sound and on-screen text, no narration"></video>
+<section id="video"><div class="w"><h2>The rebuild: World 1-1</h2><figure><video controls playsinline preload="none" poster="../media/smb_1-1_neural_net_en.jpg" src="../media/smb_1-1_neural_net_en.mp4" aria-label="Rebuild video with game sound and on-screen text, no narration"></video>
 <figcaption>2:21, with game sound and on-screen text. The boxes show where the network is looking; red means solid. The game pauses for explanations.</figcaption></figure></div></section>
 
-<section class="soft" id="how"><div class="w"><h2>How it works</h2>
+<section id="full"><div class="w"><h2>Extension: playing to the ending</h2>
+<p>Will Echols showed World 1-1. Using his idea and Mikola Lysenko’s exploit, we carried on to the end of 8-4. The route is 1-1, 1-2, 4-1, 4-2, 8-1, 8-2, 8-3, 8-4, using the game’s own warp zones.</p>
+<figure><video controls playsinline preload="none" poster="../media/smb_full_neural_net_en.jpg" src="../media/smb_full_neural_net_en.mp4" aria-label="Video of the run to the ending, with game sound and on-screen text, no narration"></video>
+<figcaption>11:06, with game sound and on-screen text. The right side shows what the current network sees, its weights, and what it presses.</figcaption></figure>
+<ul><li>Mario touches the axe in 8-4 about 9 min 56 s after power-on, without losing a life. The controllers are released whenever a network plays.</li>
+<li>This is not one big network. The game has too little free memory, so there are 13 small ones, one per area, with 176 weights in all.</li>
+<li>At each new area the game pauses and receives 560 bytes from the controllers, one per frame, in about 9 seconds. Nobody is playing then, so the controllers can carry data.</li>
+<li><strong>It partly memorises the route.</strong> 10 of the 13 networks use Mario’s position and fail without it. All 13 fail without the map boxes. We do not expect it to play levels it was not trained on.</li></ul>
+<h3>Does it still work if it starts late?</h3><p>Each area was started 0 to 15 frames late, 16 timings in all. This was measured in the trainer, not in full replays.</p>
+<div class="t"><table><thead><tr><th>Area</th><th>Weights</th><th>Timings cleared, of 16</th></tr></thead><tbody><tr><td>1-1</td><td>4</td><td>16</td></tr><tr><td>1-2</td><td>15</td><td>16</td></tr><tr><td>4-1</td><td>16</td><td>16</td></tr><tr><td>4-2 vine</td><td>26</td><td>16</td></tr><tr><td>4-2 warp zone</td><td>27</td><td>16</td></tr><tr><td>8-1</td><td>12</td><td>9</td></tr><tr><td>8-2</td><td>15</td><td>3</td></tr><tr><td>8-3</td><td>14</td><td>3</td></tr><tr><td>8-4 room 1</td><td>17</td><td>16</td></tr><tr><td>8-4 room 2</td><td>9</td><td>16</td></tr><tr><td>8-4 room 3</td><td>7</td><td>16</td></tr><tr><td>8-4 room 4</td><td>9</td><td>16</td></tr><tr><td>8-4 room 5</td><td>5</td><td>16</td></tr></tbody></table></div></div></section>
+
+<section class="soft" id="how"><div class="w"><h2>How it works, using 1-1</h2>
 <div class="step"><h3>1. Take control (0–57 s)</h3><p>Follow Mikola Lysenko’s inputs into World 1-2. Once the exploit fires, the game runs the controller buttons as program code. <a href="../1-2/">How that works</a>.</p></div>
 <div class="step"><h3>2. Spell a loader</h3><p>Only one instruction runs per frame. Doubling, halving, adding 1 and subtracting 1 turn 25 memory cells into a small program.</p></div>
 <div class="step"><h3>3. Receive the network (until 64.6 s)</h3><p>The loader takes one byte per frame, 215 in all. The network code is 128 bytes; the positions and weights of the four boxes are 12 bytes.</p></div>
 <div class="step"><h3>4. Let go</h3><p>The game restarts World 1-1. Each frame, the network multiplies what it sees by the weights and adds it up. Below 0 it presses A. Right and B are always held. Mario reaches the flagpole at 95.5 s.</p></div>
 <p>The weights were found beforehand on a computer with an evolutionary search. The game only does the sums; it does not learn.</p></div></section>
 
-<section><div class="w"><h2>Is the network really playing?</h2>
+<section><div class="w"><h2>Is the network really playing? (1-1)</h2>
 <p>We removed parts of the network and loaded it the same way. Numbers are how far Mario got; the flagpole is at 3161.</p>
 <div class="t"><table><thead><tr><th>Change</th><th>Result</th></tr></thead><tbody><tr><td>Full network</td><td>Clears 1-1</td></tr><tr><td>All weights set to 0</td><td>Dies at 313</td></tr><tr><td>No enemy input</td><td>Dies at 309</td></tr><tr><td>No map boxes</td><td>Dies at 1408</td></tr><tr><td>No “moving up”</td><td>Stuck at 596</td></tr><tr><td>No “in the air”</td><td>Stuck at 436</td></tr><tr><td>Box 2 removed</td><td>Still clears; this input does nothing useful</td></tr></tbody></table></div>
 <p>Waiting 0 to 38 extra frames before loading, 20 timings in all, still cleared every time.</p></div></section>
@@ -66,8 +77,8 @@ footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--mute);fo
 <div class="t"><table><thead><tr><th></th><th>Will Echols's original</th><th>This rebuild</th></tr></thead><tbody><tr><td>Loading</td><td>Starts from the 1-2 exploit and streams code through two pads</td><td>Same</td></tr><tr><td>Small network</td><td>Quantized perceptron with 4 inputs</td><td>Perceptron with 7 inputs: 4 map boxes, enemy, moving up, in the air</td></tr><tr><td>Transformer</td><td>He also ran a tiny Transformer</td><td>Not attempted</td></tr><tr><td>Code and inputs</td><td>We found none published</td><td><a href="https://github.com/ntuaha/mario_speedrun_2026/tree/main/nn">Published</a></td></tr></tbody></table></div></div></section>
 
 <section><div class="w"><h2>Limits</h2><ul>
-<li>Trained on World 1-1 only. We do not claim it can play other levels.</li>
-<li>Replayed from power-on in our own emulator and in BizHawk's NesHawk; all 153 sampled moments match. Not tested on a real console.</li>
+<li>Each network was trained only on its own area. We do not claim it can play other levels.</li>
+<li>Replayed from power-on in our own emulator and in BizHawk's NesHawk; all 153 sampled moments of the 1-1 version match, and the full run goes through the same game states (only uninitialised memory in the first 4 frames differs). Not tested on a real console.</li>
 <li><strong>Made with AI assistance.</strong> Claude Code, directed by ntuaha, helped with the code, training, tests, video and this page.</li></ul></div></section>
 <footer><div class="w">An unofficial research and teaching project, not affiliated with Nintendo. Super Mario Bros. is a trademark of Nintendo. No ROM is distributed. Page layout inspired by the <a href="https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/">3D Gaussian Splatting</a> project page.</div></footer>
 <script>

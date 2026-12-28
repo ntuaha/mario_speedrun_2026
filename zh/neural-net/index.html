@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Will Echols 的構想：用手把把神經網路放進瑪利歐（重現）</title>
-<meta name="description" content="構想與原作：Will Echols。1-2 漏洞與按鍵：Mikola Lysenko。這一頁是重現：網路用手把載入後，自己走完 1-1。">
+<meta name="description" content="構想與原作：Will Echols。1-2 漏洞與按鍵：Mikola Lysenko。這一頁是重現：網路用手把載入後自己走完 1-1，並延伸成 13 個小網路，玩到破關。">
 <link rel="alternate" hreflang="en" href="https://ntuaha.github.io/mario_speedrun_2026/neural-net/"><link rel="alternate" hreflang="zh-Hant" href="https://ntuaha.github.io/mario_speedrun_2026/zh/neural-net/">
 <link rel="canonical" href="https://ntuaha.github.io/mario_speedrun_2026/zh/neural-net/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://ntuaha.github.io/mario_speedrun_2026/zh/neural-net/">
-<meta property="og:title" content="Will Echols 的構想：用手把把神經網路放進瑪利歐（重現）"><meta property="og:description" content="構想與原作：Will Echols。1-2 漏洞與按鍵：Mikola Lysenko。這一頁是重現：網路用手把載入後，自己走完 1-1。">
+<meta property="og:title" content="Will Echols 的構想：用手把把神經網路放進瑪利歐（重現）"><meta property="og:description" content="構想與原作：Will Echols。1-2 漏洞與按鍵：Mikola Lysenko。這一頁是重現：網路用手把載入後自己走完 1-1，並延伸成 13 個小網路，玩到破關。">
 <meta property="og:image" content="https://ntuaha.github.io/mario_speedrun_2026/media/smb_1-1_neural_net_zh.jpg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,23 +41,34 @@ footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--mute);fo
 <p class="sub">原作與構想：<strong><a href="https://echo.ls/smb1-ace/">Will Echols</a></strong></p>
 <p class="sub">1-2 漏洞與按鍵：<strong><a href="https://github.com/mikolalysenko/ratnes">Mikola Lysenko</a></strong></p>
 <p class="sub">這一頁是 <a href="https://ntuaha.github.io/">ntuaha</a> 的重現 · 2026 年 12 月</p>
-<nav class="btns" aria-label="連結"><a href="https://echo.ls/smb1-ace/">看原作</a><a href="#video">重現影片</a><a href="#how">怎麼運作</a><a href="../1-2/">1-2 漏洞說明</a><a href="https://github.com/ntuaha/mario_speedrun_2026/tree/main/nn">程式碼</a></nav></div></header>
+<nav class="btns" aria-label="連結"><a href="https://echo.ls/smb1-ace/">看原作</a><a href="#video">重現：1-1</a><a href="#full">延伸：玩到破關</a><a href="#how">怎麼運作</a><a href="../1-2/">1-2 漏洞說明</a><a href="https://github.com/ntuaha/mario_speedrun_2026/tree/main/nn">程式碼</a></nav></div></header>
 
 <section class="soft" id="credit"><div class="w"><h2>誰做了什麼</h2>
-<div class="t"><table><thead><tr><th>內容</th><th>是誰的</th><th>說明</th></tr></thead><tbody><tr><td>用 ACE 把神經網路放進初代瑪利歐，讓它自己玩</td><td><strong><a href="https://echo.ls/smb1-ace/">Will Echols</a></strong></td><td>原作與構想。<a href="https://x.com/will_echols/status/2137054072922345874">原貼文與影片</a></td></tr><tr><td>1-2 的漏洞路線，以及這裡前 3,450 幀的按鍵</td><td><strong><a href="https://github.com/mikolalysenko/ratnes">Mikola Lysenko</a></strong></td><td>ratnes，MIT 授權。1-1 前半出自 HappyLee 的 TAS #1715</td></tr><tr><td>這一頁的載入器、網路程式、權重和影片</td><td>ntuaha</td><td>看了 Will Echols 的影片後重做，有 Claude Code 協助</td></tr></tbody></table></div>
+<div class="t"><table><thead><tr><th>內容</th><th>是誰的</th><th>說明</th></tr></thead><tbody><tr><td>用 ACE 把神經網路放進初代瑪利歐，讓它自己玩</td><td><strong><a href="https://echo.ls/smb1-ace/">Will Echols</a></strong></td><td>原作與構想。<a href="https://x.com/will_echols/status/2137054072922345874">原貼文與影片</a></td></tr><tr><td>1-2 的漏洞路線，以及這裡前 3,450 幀的按鍵</td><td><strong><a href="https://github.com/mikolalysenko/ratnes">Mikola Lysenko</a></strong></td><td>ratnes，MIT 授權。1-1 前半出自 HappyLee 的 TAS #1715</td></tr><tr><td>這一頁的載入器、網路程式、權重和影片，以及玩到破關的延伸</td><td>ntuaha</td><td>看了 Will Echols 的影片後重做，有 Claude Code 協助</td></tr></tbody></table></div>
 <p>這個點子不是我們的。請先看 <a href='https://echo.ls/smb1-ace/'>Will Echols 的說明和影片</a>。</p></div></section>
 
-<section id="video"><div class="w"><h2>重現影片</h2><figure><video controls playsinline preload="none" poster="../../media/smb_1-1_neural_net_zh.jpg" src="../../media/smb_1-1_neural_net_zh.mp4" aria-label="重現影片，有遊戲聲音和文字說明，沒有旁白"></video>
+<section id="video"><div class="w"><h2>重現：玩 1-1</h2><figure><video controls playsinline preload="none" poster="../../media/smb_1-1_neural_net_zh.jpg" src="../../media/smb_1-1_neural_net_zh.mp4" aria-label="重現影片，有遊戲聲音和文字說明，沒有旁白"></video>
 <figcaption>2 分 21 秒，有遊戲聲音和文字說明。畫面上的方框是網路正在看的位置，紅色表示那裡是實心。遊戲在說明時會暫停。</figcaption></figure></div></section>
 
-<section class="soft" id="how"><div class="w"><h2>怎麼運作</h2>
+<section id="full"><div class="w"><h2>延伸：玩到破關</h2>
+<p>Will Echols 示範的是 1-1。我們沿用他的構想和 Mikola Lysenko 的漏洞，往下做到 8-4 破關。路線是 1-1、1-2、4-1、4-2、8-1、8-2、8-3、8-4，中間用遊戲原本的傳送區。</p>
+<figure><video controls playsinline preload="none" poster="../../media/smb_full_neural_net_zh.jpg" src="../../media/smb_full_neural_net_zh.mp4" aria-label="玩到破關的影片，有遊戲聲音和文字說明，沒有旁白"></video>
+<figcaption>11 分 6 秒，有遊戲聲音和文字說明。右邊是目前這個網路看到什麼、權重多少、按了什麼。</figcaption></figure>
+<ul><li>從開機到碰到 8-4 的斧頭約 9 分 56 秒，沒有掉命。網路在玩的時候，手把全部放開。</li>
+<li>這不是一個大網路。遊戲的空記憶體太少，所以分成 13 個小網路，一個場地用一個，共 176 個權重。</li>
+<li>每進一個場地，遊戲先暫停，從手把收 560 bytes，每幀 1 byte，約 9 秒。這時沒有人在玩，手把可以用來送資料。</li>
+<li><strong>它有一部分是背路線。</strong>13 個網路裡有 10 個會看瑪利歐走到哪裡，拿掉就過不了。拿掉地圖方框，13 個全部過不了。換成沒訓練過的關卡，應該不會玩。</li></ul>
+<h3>晚一點開始還會過嗎</h3><p>每個場地晚 0 到 15 幀開始，共 16 種時機。這是用訓練程式測的，不是整場重播。</p>
+<div class="t"><table><thead><tr><th>場地</th><th>權重數</th><th>16 種時機過了幾種</th></tr></thead><tbody><tr><td>1-1</td><td>4</td><td>16</td></tr><tr><td>1-2</td><td>15</td><td>16</td></tr><tr><td>4-1</td><td>16</td><td>16</td></tr><tr><td>4-2 藤蔓</td><td>26</td><td>16</td></tr><tr><td>4-2 傳送區</td><td>27</td><td>16</td></tr><tr><td>8-1</td><td>12</td><td>9</td></tr><tr><td>8-2</td><td>15</td><td>3</td></tr><tr><td>8-3</td><td>14</td><td>3</td></tr><tr><td>8-4 房間 1</td><td>17</td><td>16</td></tr><tr><td>8-4 房間 2</td><td>9</td><td>16</td></tr><tr><td>8-4 房間 3</td><td>7</td><td>16</td></tr><tr><td>8-4 房間 4</td><td>9</td><td>16</td></tr><tr><td>8-4 房間 5</td><td>5</td><td>16</td></tr></tbody></table></div></div></section>
+
+<section class="soft" id="how"><div class="w"><h2>怎麼運作（以 1-1 為例）</h2>
 <div class="step"><h3>1. 取得控制權（0–57 秒）</h3><p>照 Mikola Lysenko 的按鍵走到 1-2。漏洞觸發後，遊戲會把兩支手把的按鍵當成程式碼執行。<a href="../1-2/">原理在這裡</a>。</p></div>
 <div class="step"><h3>2. 拼出載入器</h3><p>每幀只能執行一條指令。用乘 2、除 2、加 1、減 1，把記憶體裡 25 格的數值改成一支小程式。</p></div>
 <div class="step"><h3>3. 收下網路（到 64.6 秒）</h3><p>載入器每幀收 1 byte，共 215 bytes。其中網路的程式佔 128 bytes，四個方框的位置和權重佔 12 bytes。</p></div>
 <div class="step"><h3>4. 放開手把</h3><p>遊戲重新開始 1-1。每一幀，網路先把看到的東西乘上權重再加起來，總和小於 0 就按 A。右和 B 一直按著。第 95.5 秒碰到旗桿。</p></div>
 <p>權重是事先在電腦上用演化法找到的。遊戲裡只負責計算，不會學習。</p></div></section>
 
-<section><div class="w"><h2>真的是網路在玩嗎</h2>
+<section><div class="w"><h2>真的是網路在玩嗎（1-1）</h2>
 <p>我們拿掉網路的一部分，再用同樣的方式載入。數字是瑪利歐走到的位置，旗桿在 3161。</p>
 <div class="t"><table><thead><tr><th>改了什麼</th><th>結果</th></tr></thead><tbody><tr><td>完整的網路</td><td>過關</td></tr><tr><td>權重全部改成 0</td><td>在 313 死亡</td></tr><tr><td>拿掉敵人輸入</td><td>在 309 死亡</td></tr><tr><td>拿掉全部地圖方框</td><td>在 1408 死亡</td></tr><tr><td>拿掉「正在上升」</td><td>卡在 596</td></tr><tr><td>拿掉「在空中」</td><td>卡在 436</td></tr><tr><td>只拿掉方框 2</td><td>仍然過關，這個輸入沒有作用</td></tr></tbody></table></div>
 <p>載入前多等 0 到 38 幀，共 20 種時機，全部過關。</p></div></section>
@@ -66,8 +77,8 @@ footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--mute);fo
 <div class="t"><table><thead><tr><th></th><th>Will Echols 的原作</th><th>這裡的重現</th></tr></thead><tbody><tr><td>載入</td><td>從 1-2 的漏洞開始，用兩支手把傳程式</td><td>相同</td></tr><tr><td>小型網路</td><td>4 個輸入的量化感知器</td><td>7 種輸入的感知器：4 個地圖方框、敵人、上升、在空中</td></tr><tr><td>Transformer</td><td>他也做了一個小型 Transformer</td><td>沒有做</td></tr><tr><td>程式碼與按鍵檔</td><td>我們沒查到公開版本</td><td><a href="https://github.com/ntuaha/mario_speedrun_2026/tree/main/nn">公開</a></td></tr></tbody></table></div></div></section>
 
 <section><div class="w"><h2>限制</h2><ul>
-<li>只用 1-1 訓練，不能說它會玩別的關卡。</li>
-<li>在自己寫的模擬器和 BizHawk 的 NesHawk 都從開機重播成功，抽查的 153 個時間點完全相同。還沒有在真正的主機上測試。</li>
+<li>每個網路只在自己的場地訓練，不能說它會玩別的關卡。</li>
+<li>在自己寫的模擬器和 BizHawk 的 NesHawk 都從開機重播成功，1-1 版抽查的 153 個時間點完全相同，破關版的關卡與狀態變化也相同（只有開機最初 4 幀的記憶體初值不同）。還沒有在真正的主機上測試。</li>
 <li><strong>有 AI 協助。</strong>由 ntuaha 主導，Claude Code 協助寫程式、訓練、測試，並製作影片和網頁。</li></ul></div></section>
 <footer><div class="w">這是非官方的研究與教學專案，與任天堂無關。Super Mario Bros. 是任天堂的商標。本專案不提供 ROM。版型參考 <a href="https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/">3D Gaussian Splatting</a> 專案網頁。</div></footer>
 <script>
