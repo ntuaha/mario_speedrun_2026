@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A digital twin of the Famicom: development log</title>
+<meta name="description" content="Making a real Nintendo Famicom and an emulator do the same thing at the same moment, and always showing where they differ.">
+<link rel="alternate" hreflang="en" href="https://ntuaha.github.io/mario_speedrun_2026/digital-twin/"><link rel="alternate" hreflang="zh-Hant" href="https://ntuaha.github.io/mario_speedrun_2026/zh/digital-twin/">
+<link rel="canonical" href="https://ntuaha.github.io/mario_speedrun_2026/digital-twin/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://ntuaha.github.io/mario_speedrun_2026/digital-twin/">
+<meta property="og:title" content="A digital twin of the Famicom: development log"><meta property="og:description" content="Making a real Nintendo Famicom and an emulator do the same thing at the same moment, and always showing where they differ.">
+<meta property="og:image" content="https://ntuaha.github.io/mario_speedrun_2026/media/digital_twin_2026-12-31.png"><meta property="og:image:width" content="1508"><meta property="og:image:height" content="896">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#222;--mute:#5c5c5c;--soft:#f5f5f5;--line:#ddd;--link:#1f5fbf}
+*{box-sizing:border-box}body{margin:0;font:17px/1.65 "Noto Sans",system-ui,sans-serif;color:var(--ink);background:#fff}
+h1,h2,h3{font-family:Jost,"Noto Sans",sans-serif;font-weight:500;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(2.1rem,5.6vw,3.5rem);margin:0 0 .5rem}h2{font-size:clamp(1.6rem,3.6vw,2.2rem);text-align:center;margin:0 0 1.2rem}h3{font-size:1.25rem;margin:0 0 .3rem}
+a{color:var(--link)}.w{max-width:960px;margin:0 auto;padding:0 20px}section{padding:3rem 0}.soft{background:var(--soft)}
+header{text-align:center;padding:3.5rem 0 2rem}.sub{font-size:1.2rem;color:var(--mute);margin:.2rem 0}
+.btns{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:1.4rem}
+.btns a{background:#363636;color:#fff;text-decoration:none;padding:.5rem 1.15rem;border-radius:99px;font-size:1rem}.btns a:hover{background:#111}
+a:focus-visible,video:focus-visible{outline:3px solid #ffb300;outline-offset:2px}
+video,img{display:block;width:100%;height:auto;border-radius:6px}figure{margin:0}figcaption{color:var(--mute);font-size:.95rem;margin-top:.5rem}
+.teaser{max-width:760px;margin:0 auto}.teaser figcaption{text-align:center;font-size:1.05rem;color:var(--ink)}
+.rail{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.2rem}
+.step{margin:0 0 2.4rem}.step p{margin:.2rem 0 .8rem}
+.t{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px;font-size:.97rem}th,td{text-align:left;padding:.6rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}td.n{white-space:nowrap;font-variant-numeric:tabular-nums}tr.me td{background:#fff6cc}
+code{background:#eee;padding:.05em .3em;border-radius:3px;font-size:.92em}pre{background:var(--soft);padding:1rem;overflow-x:auto;border-radius:6px;font-size:.88rem}
+.lang{text-align:right;padding-top:.8rem}
+.new{background:#fff6cc;border-left:6px solid #ffb300;border-radius:6px;padding:1rem 1.2rem;margin:0 auto;max-width:760px}.new p{margin:0}
+footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--mute);font-size:.92rem}
+.more{text-align:center;font:500 1.6rem Jost,sans-serif;margin:2.4rem 0}
+li{margin:.35rem 0}
+</style>
+</head>
+<body>
+<div class="lang"><div class="w"><strong>English</strong> · <a href="../zh/digital-twin/" lang="zh-Hant">繁體中文</a></div></div>
+<header><div class="w">
+<h1>A digital twin<br>of the Famicom</h1>
+<p class="sub">Making a real Nintendo Famicom and an emulator do the same thing at the same moment, and always showing where they differ.</p>
+<p class="sub">Development log by <a href="https://ntuaha.github.io/">ntuaha</a> · Started 30 December 2026, still being updated</p>
+<nav class="btns" aria-label="Links"><a href="#status">Status</a><a href="#d1230">30 Dec</a><a href="#d1231">31 Dec</a><a href="#next">Next</a><a href="../">The 2-1 run</a><a href="https://github.com/ntuaha/mario_speedrun_2026/tree/main/rig">Code</a></nav></div></header>
+
+<section class="soft"><div class="w"><figure><a href="../media/digital_twin_2026-12-31.png"><img src="../media/digital_twin_2026-12-31.png" width="1508" height="896" alt="Screenshot of the window: console picture on the left, emulator on the right, controllers, gap, emulator memory and Arduino below, and the list of button presses at the far right"></a>
+<figcaption>Left: the real console. Right: the emulator. Both show the title demo. <strong>The controllers, the Arduino section and the list at the far right show made-up test data</strong>, unrelated to Mario in the picture. The window's text is in Chinese. Click for full size.</figcaption></figure></div></section>
+
+<section id="status"><div class="w"><h2>Status on 31 December 2026</h2>
+<div class="t"><table><thead><tr><th>Part</th><th>Status</th></tr></thead><tbody><tr><td>See the console's picture</td><td>Done. 1080p capture card, about 23 to 33 ms to the screen</td></tr><tr><td>Know which frame the console is on</td><td>Done, but only for the title demo, with nobody pressing buttons</td></tr><tr><td>Emulator shows the same frame</td><td>Done, also only for the title demo</td></tr><tr><td>See memory</td><td>The emulator's only. The console's cannot be read</td></tr><tr><td>Display for controllers, button list and Arduino</td><td>Drawn, tested only with made-up data</td></tr><tr><td>Arduino sends buttons to the console</td><td>Not connected yet</td></tr><tr><td>Both sides get the same buttons</td><td>Not done. Only then is it a real digital twin</td></tr></tbody></table></div>
+</div></section>
+
+<section class="soft" id="d1230"><div class="w"><h2>30 December 2026</h2>
+<div class="step"><h3>Starting from recordings</h3><p>We recorded the title demo and worked out which game frame each picture shows. The analysis was first tested on fake recordings whose answers were known, then used on real ones.</p><ul><li>The console runs at 60.09 to 60.10 frames per second, matching the standard 60.0988. We found no dropped game frames.</li><li>The capture card's speed is not fixed: about 59.5 to 60.8 pictures per second. So it skips or repeats pictures. <strong>One picture is not one frame</strong>, and every later comparison has to allow for that.</li><li>This cartridge has changed graphics. We recovered its tiles from the recording so the emulator could draw the same picture. Of the tiles seen in the demo, only 20 differ from the original.</li></ul></div>
+<div class="step"><h3>“The console is 2 frames early” was our mistake</h3><p>At first the console seemed to be 2 frames ahead of the emulator. The console was fine. We had compared it with the wrong reference.</p><ol><li>How the demo plays out depends on where a 21-step timer (<code>$077F</code>) starts. The console started from 1, and we compared it with a demo starting from 3: exactly 2 frames apart.</li><li>We picked the wrong one because, in the original game, a round starting from 1 lasts 1,558 frames. On this console it lasts 1,584, the same as a round starting from 3.</li><li>The length differs because Mario starts 16 to 40 / 256 of a pixel further right. Nobody can see that, but about 700 frames later he leaves a pipe one frame earlier, and the ending changes.</li><li>With the emulator set up the same way, the gap is 0. A second recording, not used for tuning, also matched for the whole round.</li></ol><p><strong>Still unknown:</strong> why this cartridge starts him further right. We ruled out an error in our emulator (it matches BizHawk's NesHawk frame by frame), random numbers and leftover memory. Most likely the cartridge's program differs slightly from the original. Reading out the cartridge would settle it.</p></div>
+<div class="step"><h3>From a web page to a native window</h3><p>The web version could show both sides, but added a layer of processing. A macOS window written in Rust and Metal takes about 1.2 ms per picture. Problems on the way:</p><div class="t"><table><thead><tr><th>What we saw</th><th>Why</th></tr></thead><tbody><tr><td>The capture card fell to 20 pictures per second</td><td>macOS resets the speed when capture starts. The device has to stay locked until then</td></tr><tr><td>Letters and Mario looked broken in the emulator picture</td><td>The enlargement was not a whole number, and some recovered tiles were wrong. Every pixel is now exactly 5×5, and the tile recovery was redone</td></tr><tr><td>Some pictures vanished when analysing recordings</td><td>A low-delay setting meant for live use was also used for files, where it drops pictures. It is now used only live</td></tr></tbody></table></div>
+<p>Sound works too, played straight from the capture card. The title demo is silent by design, so game sound has not been confirmed yet.</p></div>
+</div></section>
+
+<section id="d1231"><div class="w"><h2>31 December 2026</h2>
+<div class="step"><h3>Information panels and a list of button presses</h3><ul><li>Everything outside the game pictures is now drawn at the screen's full resolution: controllers, the gap between the two sides, the emulator's 2 KB of memory, and room for the Arduino's status.</li><li>A list of button presses slides up at the right. The first version gave each press one line, so ×1 and ×64 looked the same. Now a bar is as long as the button is held, and the speed is easy to see.</li><li>After someone plays a game and returns to the title, the demo starts differently, and the old version lost track. It now knows all 21 ways the demo can start.</li></ul></div>
+<div class="step"><h3>Why the difference map lights up on objects</h3><p>It looks as if objects are in the wrong place, but the cause is how the map compares. It looks at how much brighter each cell is than its surroundings. The sky is even, so it stays dark. Pipes and letters have edges, so any small difference shows.</p><p>We measured 139 pictures. Comparing plain brightness, flat areas differ by 32 and the rest by 30 out of 255, so the whole picture is about equally far off. The console's darker colours and softer edges together explain about a quarter of what the map shows. The rest has not been separated yet.</p></div>
+</div></section>
+
+<section class="soft" id="next"><div class="w"><h2>What comes next</h2>
+<ol><li>Connect the Arduino, so that it sends buttons to the console and reports how far it has got.</li><li>Give the emulator the same buttons, instead of guessing the position from the picture. Then both stay together while someone plays.</li><li>Measure the delay from console to capture card, and between sound and picture.</li><li>Read out the cartridge and find out why Mario starts further right.</li></ol><p class="more">To Be continued...</p>
+<p><strong>Made with AI assistance.</strong> Directed by ntuaha; Claude Code helped write the programs, the tests and this log.</p></div></section>
+
+<footer><div class="w">An unofficial research and teaching project, not affiliated with Nintendo. Super Mario Bros. is a trademark of Nintendo. No ROM is distributed. Page layout inspired by the <a href="https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/">3D Gaussian Splatting</a> project page.</div></footer>
+</body></html>
