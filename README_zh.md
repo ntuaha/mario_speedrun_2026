@@ -1,6 +1,6 @@
 # 初代《超級瑪利歐兄弟》2-1 直接破關：從遊戲怎麼運作，講到 ACE
 
-[English](README.md) ｜ [逐幀記憶體筆記](docs/notes.zh-Hant.md)
+[English](README.md) ｜ [逐幀記憶體筆記](docs/notes.zh-Hant.md) ｜ [紅白機 digital twin 開發日誌](docs/digital-twin-log.zh-Hant.md)
 
 2026 年 12 月流傳一支不到 90 秒破關的影片。這裡從影片畫面反推按鍵，在模擬器從開機開始重現，並逐指令追蹤原因。**全程只用兩支手把的按鍵，沒有修改記憶體。**
 

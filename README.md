@@ -1,6 +1,6 @@
 # Beating Super Mario Bros. from World 2-1: from how the game works to the ACE
 
-[中文](README_zh.md) | [Frame-by-frame memory notes (Chinese)](docs/notes.zh-Hant.md)
+[中文](README_zh.md) | [Frame-by-frame memory notes (Chinese)](docs/notes.zh-Hant.md) | [Famicom digital twin: development log (Chinese)](docs/digital-twin-log.zh-Hant.md)
 
 In December 2026 a video circulated of the NES game being finished in under 90 seconds. This project recovers the button presses from the video, reproduces the run in an emulator from power-on, and traces the cause instruction by instruction. **It uses only button presses on two controllers. No memory is edited.**
 
