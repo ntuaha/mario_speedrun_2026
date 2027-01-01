@@ -3,7 +3,7 @@
   rig/arduino/svg/NAME_LANG.svg        for the web site
   out/wiring/NAME_LANG.png             3840 x 2160, white
   out/wiring/NAME_LANG_clear.png       3840 x 2160, no background, outlined text: lies over video
-NAME: uno, port, ports, breadboard, voltage, measure, four, six, check, sfc, and breadboard_step0 … 6 (one wire more each time; PNG only). LANG: zh, en.
+NAME: uno, port, ports, breadboard, voltage, measure, meter, four, six, check, sfc, and breadboard_step0 … 6 (one wire more each time; PNG only). LANG: zh, en.
 The PNGs need Google Chrome. --svg makes the SVGs only. Names after the command draw only those: draw.py port voltage"""
 import json, os, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -219,6 +219,33 @@ def measure(s):
     card(700, 560, G, ("怎麼看結果", "Reading it"), [(("A、B 都約 4.85 → 1 號就是 GND", "A and B about 4.85 → pin 1 is GND"), 1), (("A 正常、B 差很多 → 先不要接", "A fine, B far off → do not wire"), 0), (("負號、接近 0、超過 5.3 → 關機，不要接", "Minus, near 0, above 5.3 → off, do not wire"), 0), (("筆尖一次只碰一個地方。", "Each probe touches one thing only."), 0)])
     card(1280, 600, R, ("Uno 和麵包板", "Uno and breadboard"), [(("量的時候放旁邊，不接主機。", "Aside while measuring, not on the console."), 1), (("USB 拔掉；麵包板上的線不用拆。", "USB out. Leave the breadboard as it is."), 0), (("主機有電、Uno 沒電時不要相連：", "Never join a live console to a dead Uno:"), 1), (("電會從訊號腳倒灌進 Uno。", "current would flow in through its signal pins."), 0)], "#fdeeee")
 
+def meter(s):
+    from math import cos, radians, sin
+    s.head("電表怎麼調：旋鈕轉到哪、筆插哪裡", "Setting the meter: where the dial goes, where the leads go", "常見的 DT-830 樣式。你的電表檔位順序可能不同，認數字和單位就好。", "A common DT-830 style meter. Yours may be laid out differently: go by the numbers and units.")
+    G, B, V, R = "#14803c", "#145cd6", "#6a4ce2", "#d01818"; cx, cy = 480, 560
+    s.box(70, 150, 820, 890, "#ffe9a8", INK, 30, 4); s.box(270, 176, 420, 108, "#dfe8d8", INK, 10, 3); s.t(480, 256, "4.85", 78, INK, "middle", 1, on=1)
+    def sector(a, b, c):                                                 # from position a to position b, 18 degrees each, clockwise from OFF
+        a, b = radians(a * 18 - 9), radians(b * 18 + 9); q = [(cx + r * sin(w), cy - r * cos(w)) for w, r in ((a, 126), (a, 246), (b, 246), (b, 126))]; big = int(b - a > 3.1416)
+        s.add(f'<path d="M{q[0][0]:.1f} {q[0][1]:.1f} L{q[1][0]:.1f} {q[1][1]:.1f} A246 246 0 {big} 1 {q[2][0]:.1f} {q[2][1]:.1f} L{q[3][0]:.1f} {q[3][1]:.1f} A126 126 0 {big} 0 {q[0][0]:.1f} {q[0][1]:.1f} Z" fill="{c}"/>')
+    sector(3, 7, "#f8d0d0"); sector(10, 14, "#d5e3fa"); sector(15, 19, "#d3ecd9")
+    use = {17: G, 11: B, 12: B, 10: V, 9: V}
+    for i, n in enumerate(["OFF", "750", "200", "200µ", "2000µ", "20m", "200m", "10A", "hFE", "))))", "200", "2000", "20k", "200k", "2000k", "200m", "2000m", "20", "200", "1000"]):
+        a = radians(i * 18); x, y = cx + 202 * sin(a), cy - 202 * cos(a); c = use.get(i)
+        if c: s.add(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="30" fill="{c}" stroke="#fff" stroke-width="3"/>')
+        s.t(round(x, 1), round(y + 8, 1), n, 21 if c else 19, "#fff" if c else "#555", "middle", bool(c), on=1)
+    for x, y, a, c, t in ((232, 400, "end", G, "DCV  V⎓"), (700, 400, "start", MUTE, "ACV  V~"), (735, 640, "start", R, "DCA  A⎓"), (232, 740, "end", B, "Ω")): s.t(x, y, t, 30, c, a, 1, on=1)
+    s.add(f'<circle cx="{cx}" cy="{cy}" r="104" fill="#333" stroke="#fff" stroke-width="4"/>'); s.add(f'<path transform="translate({cx} {cy}) rotate({17 * 18})" d="M0 -98 L26 -52 H9 V70 H-9 V-52 H-26 Z" fill="#fff"/>')
+    for x, c, n, zh, en in ((210, "#999", "10A", "不要插", "never"), (480, R, "VΩmA", "紅筆插這裡", "red lead"), (750, INK, "COM", "黑筆插這裡", "black lead")):
+        s.add(f'<circle cx="{x}" cy="910" r="34" fill="{c}" stroke="#fff" stroke-width="4"/><circle cx="{x}" cy="910" r="13" fill="#fff"/>'); s.t(x, 862, n, 27, INK, "middle", 1, on=1); s.t(x, 986, s.T(zh, en), 28, R if n == "10A" else c, "middle", 1, on=1)
+    s.add(f'<path d="M180 880 L240 940 M240 880 L180 940" stroke="{R}" stroke-width="9" stroke-linecap="round"/>')
+    def card(y, h, c, t, rows, f="#fff"):
+        s.box(930, y, 940, h, f, c, 16, 4); s.t(956, y + 46, s.T(*t), 32, c, b=1, on=1)
+        for j, (q, b) in enumerate(rows): s.t(956, y + 88 + j * 38, s.T(*q), 25, INK if b else MUTE, b=b, on=1)
+    card(150, 212, G, ("電壓 → DCV 20", "Voltage → DCV 20"), [(("主機的 5V、Clock、Latch、9V 變壓器，都用這一檔。", "For the console's 5 V, Clock, Latch and the 9 V adapter."), 1), (("螢幕的數字就是幾伏特。有負號＝兩支筆對調了。", "The screen shows volts. A minus sign: the leads are swapped."), 0), (("自動換檔的電表：選 V⎓，不要選 V~（那是交流電）。", "Auto-ranging meter: choose V⎓, not V~ (that is AC)."), 0)])
+    card(378, 212, B, ("電阻 → Ω 2000 或 20k", "Resistors → Ω 2000 or 20k"), [(("1 kΩ 用 2000：看到 950–1050。", "1 kΩ on 2000: reads 950–1050."), 1), (("10 kΩ 用 20k：看到 9.5–10.5。", "10 kΩ on 20k: reads 9.5–10.5."), 1), (("電阻要拔下來量，不能通電。筆不分紅黑。", "Take the resistor out first; no power. Either lead on either end."), 0)])
+    card(606, 212, V, ("線通不通 → 蜂鳴 或 Ω 200", "Is it connected? → buzzer or Ω 200"), [(("嗶一聲，或接近 0＝通。", "A beep, or near 0: connected."), 1), (("最左邊只有一個 1，或 OL＝不通。", "A lone 1 at the left, or OL: not connected."), 1), (("主機關掉、USB 拔掉才能量。", "Console off and USB out first."), 0)])
+    card(834, 206, R, ("不要用：A、mA 檔和 10A 孔", "Do not use: the A and mA ranges, the 10A socket"), [(("電流檔就像一條電線。拿去碰 5V 和 GND，等於短路。", "On these ranges the meter is like a piece of wire:"), 1), (("會燒斷電表的保險絲，也可能傷到主機。", "across 5 V and GND it is a short circuit. It blows the meter's fuse"), 0), (("換檔之前，兩支筆先離開。", "and may harm the console. Lift both probes before turning the dial."), 0)], "#fdeeee")
+
 def four(s):
     s.head("第一次接主機：只接 4 條線", "First time on the console: four wires only", "照實際接好的麵包板顏色。主機關、USB 拔掉才接。正對插孔看，8 根那排在上。", "Colours of the board as built. Console off and USB out while wiring. Look into the port, row of 8 on top.")
     C = {"r": "#d01818", "n": "#8a5a2b", "b": "#1f4fc4", "g": "#14803c", "o": "#f08020", "y": "#f2c200"}; G = "#14803c"; a = 900
@@ -343,7 +370,7 @@ def main():
     os.makedirs(OUT, exist_ok=True); os.makedirs(f"{HERE}/svg", exist_ok=True); jobs = []; tmp = tempfile.mkdtemp()
     want = [a for a in sys.argv[1:] if a[0] != "-"]
     for l in ("zh", "en"):
-        for n, f, k in [(f.__name__, f, {}) for f in (uno, port, ports, breadboard, voltage, measure, four, six, check, sfc, signal, shift, loop, gear)] + [(f"breadboard_step{i}", breadboard, {"upto": i, "step": True}) for i in range(7)]:
+        for n, f, k in [(f.__name__, f, {}) for f in (uno, port, ports, breadboard, voltage, measure, meter, four, six, check, sfc, signal, shift, loop, gear)] + [(f"breadboard_step{i}", breadboard, {"upto": i, "step": True}) for i in range(7)]:
             if want and n not in want: continue
             for clear in (False, True):
                 s = Pic(l, clear); f(s, **k); name = f"{n}_{l}" + "_clear" * clear
