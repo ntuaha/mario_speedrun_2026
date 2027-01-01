@@ -42,13 +42,13 @@ li{margin:.35rem 0}
 <h1>紅白機 digital twin<br>開發日誌</h1>
 <p class="sub">讓一台真的任天堂紅白機和電腦裡的模擬器，在同一個時刻做同一件事，並隨時看得出兩邊差在哪裡。</p>
 <p class="sub"><a href="https://ntuaha.github.io/">ntuaha</a> · 2026 年 12 月 30 日開始，持續更新</p>
-<nav class="btns" aria-label="連結"><a href="#status">目前進度</a><a href="#d1230">12/30</a><a href="#d1231">12/31</a><a href="#d0101">1/1</a><a href="#next">接下來</a><a href="../wiring/">接線教學</a><a href="../wiring/#gear">器材和費用</a><a href="../music/">自己唱小星星</a><a href="../">2-1 破關</a><a href="https://github.com/ntuaha/mario_speedrun_2026/tree/main/rig">程式碼</a><a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/docs/digital-twin-log.zh-Hant.md">GitHub 版</a></nav></div></header>
+<nav class="btns" aria-label="連結"><a href="#status">目前進度</a><a href="#d1230">12/30</a><a href="#d1231">12/31</a><a href="#d0101">1/1</a><a href="#d0102">1/2</a><a href="#next">接下來</a><a href="../wiring/">接線教學</a><a href="../wiring/#gear">器材和費用</a><a href="../music/">自己唱小星星</a><a href="../stream/">韋瓦第和文字</a><a href="../32-levels/">32 關全破</a><a href="../">2-1 破關</a><a href="https://github.com/ntuaha/mario_speedrun_2026/tree/main/rig">程式碼</a><a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/docs/digital-twin-log.zh-Hant.md">GitHub 版</a></nav></div></header>
 
 <section class="soft"><div class="w"><figure><a href="../../media/digital_twin_2026-12-31.png"><img src="../../media/digital_twin_2026-12-31.png" width="1508" height="896" alt="視窗截圖：左邊是實機畫面，右邊是模擬器畫面，下方是手把、差距、模擬器記憶體和 Arduino，最右側是指令表"></a>
 <figcaption>左邊是實機，右邊是模擬器，兩邊播的都是標題示範。<strong>手把、Arduino 和右側指令表的內容是測試用的假資料</strong>，和畫面裡的瑪利歐無關。點圖可看原尺寸。</figcaption></figure></div></section>
 
-<section id="status"><div class="w"><h2>目前進度（2027-01-01）</h2>
-<div class="t"><table><thead><tr><th>部分</th><th>狀態</th></tr></thead><tbody><tr><td>看到實機畫面</td><td>完成。擷取卡 1080p</td></tr><tr><td>手把、指令表、Arduino 顯示區</td><td>完成，已接上真的 Uno</td></tr><tr><td>Arduino 送按鍵給實機</td><td>完成。1P、2P 都送得到，也能照清單播放</td></tr><tr><td>在實機跑速通</td><td>完成。1-2 直接到結局，以及 32 關全破</td></tr><tr><td>讀出卡帶內容</td><td>程式 32 KB 完成，圖案 8 KB 還沒讀</td></tr><tr><td>模擬器同步顯示同一幀</td><td>標題示範完成。有人玩的時候還不行</td></tr><tr><td>看到記憶體</td><td>只有模擬器的，實機的讀不到</td></tr><tr><td>兩邊吃同一份按鍵</td><td>清單已經是同一份，但還沒即時同步。做到這一步，才是真正的 digital twin</td></tr></tbody></table></div>
+<section id="status"><div class="w"><h2>目前進度（2027-01-02）</h2>
+<div class="t"><table><thead><tr><th>部分</th><th>狀態</th></tr></thead><tbody><tr><td>看到實機畫面</td><td>完成。擷取卡 1080p</td></tr><tr><td>手把、指令表、Arduino 顯示區</td><td>完成，已接上真的 Uno</td></tr><tr><td>Arduino 送按鍵給實機</td><td>完成。1P、2P 都送得到，也能照清單播放</td></tr><tr><td>在實機跑速通</td><td>完成。1-2 直接到結局，以及 32 關全破</td></tr><tr><td>電腦邊送，實機邊播</td><td>完成。畫面和聲音都由電腦即時送，文字還要先排好</td></tr><tr><td>讀出卡帶內容</td><td>程式 32 KB 完成，圖案 8 KB 還沒讀</td></tr><tr><td>模擬器同步顯示同一幀</td><td>標題示範完成。有人玩的時候還不行</td></tr><tr><td>看到記憶體</td><td>只有模擬器的，實機的讀不到</td></tr><tr><td>兩邊吃同一份按鍵</td><td>清單已經是同一份，但還沒即時同步。做到這一步，才是真正的 digital twin</td></tr></tbody></table></div>
 </div></section>
 
 <section class="soft" id="d1230"><div class="w"><h2>2026-12-30</h2>
@@ -70,11 +70,18 @@ li{margin:.35rem 0}
 <div class="step"><h3>32 關第一次實跑，停在 1-4</h3><p>清單來自 HappyLee 和 Mars608 的不跳關紀錄。1-1 到 1-3 都過了，1-4 被火棒打死。放開 B 之後，模擬器的瑪利歐保持跑速，實機的卻立刻慢下來。</p></div>
 <div class="step"><h3>用手把讀出卡帶</h3><p>不拆卡帶，讓主機把 32 KB 程式印在螢幕上，再從錄影讀回數字。</p><figure style="max-width:520px;margin-inline:auto"><a href="../../media/digital-twin/dump.jpg"><img src="../../media/digital-twin/dump.jpg" width="1280" height="1200" alt="實機正在印出卡帶內容" loading="lazy"></a><figcaption>實機正在印出卡帶內容</figcaption></figure><ul><li>32,768 個位元組全部讀到，沒有互相矛盾。</li><li>和標準版不同的有 <strong>30 個位元組</strong>。</li><li>其中一個讓放開 B 後的跑速從維持 10 幀變成 1 幀，這就是 1-4 失敗的原因。</li><li>另一個就是世界顯示 0-2 的原因。</li></ul><p>把讀到的內容放進模擬器，1-4 的失敗完全重現。</p><figure><a href="../../media/digital-twin/three.jpg"><img src="../../media/digital-twin/three.jpg" width="1510" height="1022" alt="同一份按鍵，三種結果" loading="lazy"></a><figcaption>同一份按鍵，三種結果</figcaption></figure></div>
 <div class="step"><h3>照這張卡改清單</h3><p>68,017 格裡改了 735 格，大多是丟火球的時機。在模擬器從頭連續跑完，每一關開始的時間都沒有變慢。</p></div>
-<div class="step"><h3>32 關全破（1/2 凌晨）</h3><p>00:06 開始，<strong>第一次就從 1-1 一路走到公主</strong>，沒有少一條命。用真人排行榜的計時方式約 18 分 33.5 秒。這是電腦照清單按的，不能和真人同榜。</p><figure><a href="../../media/digital-twin/levels.jpg"><img src="../../media/digital-twin/levels.jpg" width="1600" height="752" alt="32 關各一張，由左到右是世界 1 到 8" loading="lazy"></a><figcaption>32 關各一張，由左到右是世界 1 到 8</figcaption></figure><p><a href="https://youtu.be/O3ijamh54Bc">看完整影片（YouTube）</a></p></div>
 </div></section>
 
-<section id="next"><div class="w"><h2>接下來</h2>
-<ol><li>讀出卡帶的 8 KB 圖案，讓模擬器的畫面也和這張卡一樣。</li><li>讓模擬器即時吃同一份按鍵，這樣有人玩的時候也能同步。</li><li>把主機到擷取卡約 0.3 秒的延遲拆開來量，看時間花在哪裡。</li><li>用讀出來的卡帶內容，查明標題示範的起跑位置為什麼偏右。</li></ol><p class="more">To Be continued...</p>
+<section id="d0102"><div class="w"><h2>2027-01-02</h2>
+<div class="step"><h3>32 關全破</h3><p>00:06 開始，<strong>第一次就從 1-1 一路走到公主</strong>，沒有少一條命。用真人排行榜的計時方式約 18 分 33.5 秒。這是電腦照清單按的，不能和真人同榜。</p><figure><a href="../../media/digital-twin/levels.jpg"><img src="../../media/digital-twin/levels.jpg" width="1600" height="752" alt="32 關各一張，由左到右是世界 1 到 8" loading="lazy"></a><figcaption>32 關各一張，由左到右是世界 1 到 8</figcaption></figure><p><a href="https://youtu.be/O3ijamh54Bc">看完整影片（YouTube）</a>。和歷年紀錄的比較在<a href="../32-levels/">32 關全破</a>。</p></div>
+<div class="step"><h3>圖案改得比示範裡看到的更多</h3><p>跑到 2-1 才發現，標準版的柵欄在這張卡是一排香菇，圓頂小樹也換成另一種。動作完全相同，只有圖不同。圖案放在另外 8 KB，還沒讀。</p><figure style="max-width:520px;margin-inline:auto"><a href="../../media/digital-twin/graphics.jpg"><img src="../../media/digital-twin/graphics.jpg" width="1310" height="1310" alt="2-1 的同一刻：左邊是實機，右邊是模擬器" loading="lazy"></a><figcaption>2-1 的同一刻：左邊是實機，右邊是模擬器</figcaption></figure></div>
+<div class="step"><h3>從按鍵到畫面，差約 0.3 秒</h3><p>從主機讀到按鍵，到那一格畫面回到電腦，約 0.3 秒。加上 USB 和等主機下一次讀取，整圈約 0.33 秒。所以速通只能先排好按鍵，不能看著畫面再反應。</p></div>
+<div class="step"><h3>電腦邊送，主機邊播</h3><p>小星星是整首先送進主機，再放開手把。這次只送進一支 689 bytes 的小程式，之後電腦每格送 10 bytes，畫面和聲音都由電腦決定。</p><figure style="max-width:520px;margin-inline:auto"><a href="../../media/stream/vivaldi.jpg"><img src="../../media/stream/vivaldi.jpg" width="1120" height="1050" alt="實機演奏韋瓦第《夏》第三樂章，馬力歐踩著旋律跑" loading="lazy"></a><figcaption>實機演奏韋瓦第《夏》第三樂章，馬力歐踩著旋律跑</figcaption></figure><ul><li>第一次就從第 1 小節播到第 130 小節，約 49,000 筆按鍵沒有斷過。</li><li>聲音和模擬器比，正式影片那次整首最多差約 0.01 秒。</li><li>畫面錄了三次才乾淨。第一次，小節數字的最下緣歪了，因為這張卡切換捲動的時間比模擬器早約一條線。改好後，標題旁又多出一小條橫線，把雲往下移一格才解決。</li></ul></div>
+<div class="step"><h3>不用重開主機，接著顯示中文</h3><p>播完後，小程式還留在主機裡等資料，直接送新的清單就接著播。韋瓦第之後送的是一段中英文字，也成功了。</p><figure style="max-width:520px;margin-inline:auto"><a href="../../media/stream/text.jpg"><img src="../../media/stream/text.jpg" width="1120" height="1050" alt="卡帶裡沒有中文字形，每個字都用現有的 64 塊圖案拼成" loading="lazy"></a><figcaption>卡帶裡沒有中文字形，每個字都用現有的 64 塊圖案拼成</figcaption></figure><p>做法和四支影片在<a href="../stream/">電腦邊送，紅白機邊演</a>。</p></div>
+</div></section>
+
+<section class="soft" id="next"><div class="w"><h2>接下來</h2>
+<ol><li>讀出卡帶的 8 KB 圖案，讓模擬器的畫面也和這張卡一樣。</li><li>讓模擬器即時吃同一份按鍵，這樣有人玩的時候也能同步。</li><li>把主機到擷取卡約 0.3 秒的延遲拆開來量，看時間花在哪裡。</li><li>用讀出來的卡帶內容，查明標題示範的起跑位置為什麼偏右。</li><li>邊打字邊顯示。現在的文字要先排好再送。</li></ol><p class="more">To Be continued...</p>
 <p><strong>有 AI 協助。</strong>由 ntuaha 主導，Claude Code 協助寫程式、測試和撰寫日誌。</p></div></section>
 
 <footer><div class="w">這是非官方的研究與教學專案，與任天堂無關。Super Mario Bros. 是任天堂的商標。本專案不提供 ROM。版型參考 <a href="https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/">3D Gaussian Splatting</a> 專案網頁。</div></footer>
