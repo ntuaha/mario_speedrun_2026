@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading a Famicom cartridge's ROM through the controller port</title>
+<meta name="description" content="Type a small program in through the controller port, let the console print its own cartridge on the screen, and read the digits back from the recording.">
+<link rel="alternate" hreflang="en" href="https://ntuaha.github.io/mario_speedrun_2026/read-cartridge/"><link rel="alternate" hreflang="zh-Hant" href="https://ntuaha.github.io/mario_speedrun_2026/zh/read-cartridge/">
+<link rel="canonical" href="https://ntuaha.github.io/mario_speedrun_2026/read-cartridge/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://ntuaha.github.io/mario_speedrun_2026/read-cartridge/"><meta property="og:title" content="Reading a Famicom cartridge's ROM through the controller port"><meta property="og:description" content="Type a small program in through the controller port, let the console print its own cartridge on the screen, and read the digits back from the recording."><meta property="og:image" content="https://ntuaha.github.io/mario_speedrun_2026/media/read-cartridge/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#222;--mute:#5c5c5c;--soft:#f5f5f5;--line:#ddd;--link:#1f5fbf}
+*{box-sizing:border-box}body{margin:0;font:17px/1.65 "Noto Sans",system-ui,sans-serif;color:var(--ink);background:#fff}
+h1,h2,h3{font-family:Jost,"Noto Sans",sans-serif;font-weight:500;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(2.1rem,5.6vw,3.5rem);margin:0 0 .5rem}h2{font-size:clamp(1.6rem,3.6vw,2.2rem);text-align:center;margin:0 0 1.2rem}h3{font-size:1.25rem;margin:0 0 .3rem}
+a{color:var(--link)}.w{max-width:960px;margin:0 auto;padding:0 20px}section{padding:3rem 0}.soft{background:var(--soft)}
+header{text-align:center;padding:3.5rem 0 2rem}.sub{font-size:1.2rem;color:var(--mute);margin:.2rem 0}
+.btns{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:1.4rem}
+.btns a{background:#363636;color:#fff;text-decoration:none;padding:.5rem 1.15rem;border-radius:99px;font-size:1rem}.btns a:hover{background:#111}
+a:focus-visible,video:focus-visible{outline:3px solid #ffb300;outline-offset:2px}
+video,img{display:block;width:100%;height:auto;border-radius:6px}figure{margin:0}figcaption{color:var(--mute);font-size:.95rem;margin-top:.5rem}
+.teaser{max-width:760px;margin:0 auto}.teaser figcaption{text-align:center;font-size:1.05rem;color:var(--ink)}
+.rail{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.2rem}
+.step{margin:0 0 2.4rem}.step p{margin:.2rem 0 .8rem}
+.t{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px;font-size:.97rem}th,td{text-align:left;padding:.6rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}td.n{white-space:nowrap;font-variant-numeric:tabular-nums}tr.me td{background:#fff6cc}
+code{background:#eee;padding:.05em .3em;border-radius:3px;font-size:.92em}pre{background:var(--soft);padding:1rem;overflow-x:auto;border-radius:6px;font-size:.88rem}
+.lang{text-align:right;padding-top:.8rem}
+.new{background:#fff6cc;border-left:6px solid #ffb300;border-radius:6px;padding:1rem 1.2rem;margin:0 auto;max-width:760px}.new p{margin:0}
+footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--mute);font-size:.92rem}
+.more{text-align:center;font:500 1.6rem Jost,sans-serif;margin:2.4rem 0}
+li{margin:.35rem 0}
+.one{max-width:640px;margin:1.4rem auto}.t{margin:1rem 0}.t table{min-width:0}@media(max-width:600px){.t table{font-size:.86rem}.t th,.t td{padding:.5rem .35rem}}code{overflow-wrap:anywhere}pre{background:#101418;color:#e8edf2;border-radius:8px;padding:1rem;overflow-x:auto;font-size:.86rem;line-height:1.5}pre code{background:none;color:inherit;padding:0}h3{margin-top:1.6rem}</style>
+</head>
+<body>
+<div class="lang"><div class="w"><strong>English</strong> · <a href="../zh/read-cartridge/" lang="zh-Hant">繁體中文</a></div></div>
+<header><div class="w"><h1>Reading a cartridge's ROM<br>through the controller port</h1><p class="sub">Type a small program in through the controller port, let the console print its own cartridge on the screen, and read the digits back from the recording.</p><p class="sub"><a href="https://ntuaha.github.io/">ntuaha</a> · Done on a real console, 1 January 2027</p>
+<nav class="btns"><a href="#result">Result</a><a href="#need">What you need</a><a href="#how">Steps</a><a href="#found">What we found</a><a href="#limit">Limits</a><a href="../wiring/">Wiring lesson</a><a href="../digital-twin/">Development log</a></nav></div></header>
+<section class="soft" id="result"><div class="w"><h2>Result</h2><div class="one"><figure><a href="../media/read-cartridge/screen.jpg"><img src="../media/read-cartridge/screen.jpg" width="960" height="900" alt="The real console printing its cartridge. First row: the address. Then twelve bytes a row. Last row: a sum for checking." loading="lazy"></a><figcaption>The real console printing its cartridge. First row: the address. Then twelve bytes a row. Last row: a sum for checking.</figcaption></figure></div><div class="t"><table><thead><tr><th>Item</th><th>Number</th></tr></thead><tbody><tr><td>Range read</td><td>$8000–$FFFF, all 32 KB of program</td></tr><tr><td>Screens</td><td>114, with 288 bytes each</td></tr><tr><td>Pictures with the right sum</td><td>2,106; another 45 were wrong and thrown away</td></tr><tr><td>Bytes that disagreed between readings</td><td>0</td></tr><tr><td>Bytes that differ from the standard game</td><td><strong>30</strong></td></tr></tbody></table></div></div></section>
+<section id="need"><div class="w"><h2>What you need</h2><ul><li>A game that can be made to run your own program with the controller. Here: the 1-2 glitch of Super Mario Bros.</li><li>An Arduino Uno on the controller ports, in place of the pads. See the <a href="../wiring/">wiring lesson</a>.</li><li>A capture card and a computer.</li><li>A legally obtained ROM of the standard game, for comparison and for the shapes of the digits.</li></ul></div></section>
+<section class="soft" id="how"><div class="w"><h2>Steps</h2><h3>1. Make the game run our program</h3><p>From the title screen the Arduino presses buttons from a list, up to the glitch in 1-2. From then on the game treats the buttons as data, writes them to memory at $0400 one by one, and jumps there at the end. The list has 3,981 entries, about 66 seconds.</p><h3>2. The console prints its own cartridge</h3><p>The program reads 288 bytes, turns them into hex digits, writes them on the screen, waits 20 frames and goes on. One pass takes about 40 seconds; then it starts again. The core:</p><pre><code>by:   ldy #0
+      lda (lo),y      ; read one byte from the cartridge
+      pha
+      clc
+      adc suml        ; add it to a 16-bit sum
+      sta suml
+      lda sumh
+      adc #0
+      sta sumh
+      pla
+      jsr two         ; print two hex digits</code></pre><h3>3. Record and read back</h3><p>The computer compares each character with the shapes of 0–F. The address must make sense and the 288 bytes must add up to the printed sum, or the whole picture is thrown away. Every byte is read many times and must always be the same. A 75-second recording takes about 8 seconds to read.</p><h3>4. Before the real console: try it in an emulator</h3><p>The standard ROM must be read with no difference. With one byte changed on purpose, exactly that byte must be found. Both tests passed.</p></div></section>
+<section id="found"><div class="w"><h2>What we found</h2><p>On this 110-in-1 cartridge, 30 bytes of Mario differ from the standard game:</p><div class="t"><table><thead><tr><th>Address</th><th>Standard</th><th>This cartridge</th><th>Effect</th></tr></thead><tbody><tr><td>$8000–$8003</td><td><code>78 d8 a9 10</code></td><td><code>8d 4f 98 ea</code></td><td>Starts by writing to $984F, probably for the multi-cart's own circuit</td></tr><tr><td>$826C–$826E</td><td><code>ae fc 07</code></td><td><code>a2 01 3c</code></td><td>World select on the title screen is always on</td></tr><tr><td>$82A2–$82A5, $FFEA–$FFF6</td><td></td><td></td><td>The selected world is handled by other code</td></tr><tr><td>$90D9</td><td><code>60</code></td><td><code>30</code></td><td>Clears less memory, so $0140 survives</td></tr><tr><td>$B53A–$B53D</td><td><code>a5 0a 29 40</code></td><td><code>ea 20 40 01</code></td><td>Asks a routine at $0140 about the B button</td></tr><tr><td>$B55A</td><td><code>0a</code></td><td><code>01</code></td><td>After B is released, running speed lasts 1 frame instead of 10</td></tr></tbody></table></div><p>The last one solved a riddle. The same buttons for all 32 levels finished the game in the emulator but died in 1-4 on the console. With the bytes we read, the emulator fails in exactly the same way.</p><figure><a href="../media/read-cartridge/three.jpg"><img src="../media/read-cartridge/three.jpg" width="1510" height="1022" alt="The same buttons. Top: the console. Middle: the standard game in the emulator. Bottom: the cartridge we read, in the emulator. Mario even dies in the same place." loading="lazy"></a><figcaption>The same buttons. Top: the console. Middle: the standard game in the emulator. Bottom: the cartridge we read, in the emulator. Mario even dies in the same place.</figcaption></figure></div></section>
+<section class="soft" id="limit"><div class="w"><h2>Limits</h2><ul><li>Only the 32 KB of program were read. The 8 KB of graphics, the menu and the other games were not.</li><li>The routine at $0140 is in RAM, not in these 32 KB, so it was not read. The emulator uses code with the same effect.</li><li>Bigger cartridges need bank switching first.</li><li>A game without such a glitch cannot be read this way.</li><li><strong>Read only cartridges you own, and do not share what you read.</strong> This project distributes no ROM.</li></ul><p><strong>Made with AI assistance.</strong> Directed, wired and operated by ntuaha; Claude Code helped with programming and text.</p></div></section>
+<footer><div class="w">An unofficial research and teaching project, not affiliated with Nintendo. Super Mario Bros. is a trademark of Nintendo. No ROM is distributed. Page layout inspired by the <a href="https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/">3D Gaussian Splatting</a> project page.</div></footer>
+</body></html>
