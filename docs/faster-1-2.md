@@ -27,7 +27,7 @@ Frame numbers below count from power-on. The first Start press is frame 41 and t
 | 3,455 | `0E 86` | `ASL $0086` | `77` -> `EE` |
 | 3,456 | `6C 86` | `JMP ($0086)` | `$82EE`: mode 2, the ending |
 
-Checked in our own emulator and in BizHawk's NesHawk (`data/neshawk_verify_1-2.log`). Not tested on a real console.
+Checked in our own emulator and in BizHawk's NesHawk (`data/neshawk_verify_1-2.log`). On a real Famicom clone with a 110-in-1 cartridge (2027-01-01) the code ran, but the world became 0-2 and the text was "another castle". With an ending changed for that cartridge (`data/run3416_multicart.txt`, 14 frames longer) the console reached the true ending; see the [log](digital-twin-log.zh-Hant.md).
 
 ## Can it be faster?
 

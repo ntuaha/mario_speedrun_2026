@@ -14,6 +14,8 @@ p rig/cartridge.py out/cap/demo1.mkv out/cart.nes       # 還原這張卡帶的�
 p rig/analyze.py out/cap/demo1.mkv --rom out/cart.nes   # 幀數落差
 (cd rig/native && cargo build --release)                # 原生視窗（Rust + Metal），第一次要先編譯
 rig/native/target/release/mario-view                    # 即時左右對照。按 Cmd+Q 結束
+rig/native/target/release/mario-view --pad              # 鍵盤經過 Uno 玩真機，見 arduino/README.md
+rig/native/target/release/mario-view --play             # 不用主機：鍵盤經過模擬的接線玩，見 arduino/README.md
 p rig/live.py --file out/cap/demo1.mkv --save out/side_by_side.mp4
 p rig/synth.py out/syn/s1.mkv && p rig/analyze.py out/syn/s1.mkv --skip 0 && p rig/check.py out/syn/s1.mkv   # 用已知答案測試
 ```
@@ -46,6 +48,8 @@ p rig/synth.py out/syn/s1.mkv && p rig/analyze.py out/syn/s1.mkv --skip 0 && p r
 
 **還不知道**：為什麼這張卡帶的 `$0400` 不是 0。已排除：我們的模擬器有誤（和 BizHawk 的 NesHawk 逐幀相同）、亂數、上一輪留下的記憶體。最可能是卡帶的程式和原版有小差別，要讀出卡帶內容才能確定。目前的做法是直接設定這個值（`common.py` 的 `cartridge_quirk`），是重現，不是解釋。
 
+2027-01-01 已經把卡帶的 32 KB 程式讀出來，和原版差 30 個位元組，做法見[讀出卡帶 ROM](../docs/read-cartridge-rom.zh-Hant.md)。這一題還沒用它重新查過。
+
 ## 要知道的
 - 這張卡帶改過圖（碎石地、有臉的雲和草叢、沒有招牌）。`out/cart.nes` 是把原版的圖換成從錄影推回來的圖，只供比對，不是卡帶的備份。沒在示範中出現的圖塊仍是原版。
 - 示範不是每輪都一樣，取決於遊戲的 21 格計時器（`$077F`）。放久了會停在兩種循環之一：每輪 1,584 幀，或 1,566／1,612 幀交替。原版程式不會停在 1，這張卡帶會。
@@ -61,7 +65,8 @@ p rig/synth.py out/syn/s1.mkv && p rig/analyze.py out/syn/s1.mkv --skip 0 && p r
   - 接 Arduino 時請用 `.pads`：它是「主機每讀一次手把算一筆」，和 `used` 的算法相同。另外兩種是一幀一筆，遇到主機沒讀手把的幀，位置會慢慢偏掉。
 - 其他程式用本機 UDP 8766 把資料送進視窗，一秒沒收到就顯示未連接：
   - 按鍵：2 個位元組（1P、2P），A=128 B=64 Select=32 Start=16 上=8 下=4 左=2 右=1。
-  - Arduino 狀態：文字 `arduino port=… mode=… latches=… used=… under=… room=… clk1=… clk2=…`，名稱和 `console_rig/host/rig.py` 相同。`rig.py` 目前還不會送，要另外加。
+  - Arduino 狀態：文字 `arduino port=… mode=… latches=… used=… under=… room=… clk1=… clk2=…`，名稱和 `console_rig/host/rig.py` 相同。`rig.py` 還不會送；[`arduino/check_wiring.py`](arduino/README.md) 會。
 - 視窗認得標題示範的 21 種開頭，玩過一局再回到標題也能跟上。原版卡帶請加 `--original`。
 - 標題示範本來就沒有聲音，要按 Start 進遊戲才聽得到。我們的模擬器沒有做聲音，所以只播實機的。
 - 視窗和 `live.py` 目前靠「看畫面找示範進度」對齊，不能用在有人按手把的時候。接上 Arduino 後，要改成讓模擬器吃同一份按鍵。
+- `dump/`：用手把把卡帶內容讀出來。`levels/video.py`：把 32 關的錄影剪成一關一關的影片。

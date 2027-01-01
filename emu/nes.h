@@ -22,6 +22,7 @@ static u8 PRG[0x8000], CHR[0x2000];
 // 追蹤掛鉤 (每個執行緒各自)；NULL = 關閉
 static __thread void (*h_exec)(NES *, u16 pc, u8 op);
 static __thread void (*h_write)(NES *, u16 pc, u16 addr, u8 old, u8 val);
+static __thread void (*h_latch)(NES *);      // 遊戲要讀手把的那一刻，可在這裡換 pad[]
 static __thread u16 cur_pc;
 
 static int nes_load(const char *f) {
@@ -76,7 +77,7 @@ static void wr(NES *n, u16 a, u8 d) {
     case 6: if (!n->w) n->t = (n->t & 0xff) | (d & 63) << 8; else { n->t = (n->t & 0xff00) | d; n->v = n->t; } n->w ^= 1; break;
     case 7: ppu_wr(n, n->v, d); n->v += (n->ctrl & 4) ? 32 : 1; } return; }
   if (a == 0x4014) { for (int i = 0; i < 256; i++) n->oam[(u8)(n->oama + i)] = rd(n, d << 8 | i); int c = 513 + (n->cyc & 1); n->cyc += c; n->dot += 3 * c; }
-  if (a == 0x4016) { if (n->strobe && !(d & 1)) { n->sh[0] = n->pad[0]; n->sh[1] = n->pad[1]; n->polls++; } n->strobe = d & 1; } }
+  if (a == 0x4016) { if (n->strobe && !(d & 1)) { if (h_latch) h_latch(n); n->sh[0] = n->pad[0]; n->sh[1] = n->pad[1]; n->polls++; } n->strobe = d & 1; } }
 static const u8 CY[256] = {
 7,6,2,8,3,3,5,5,3,2,2,2,4,4,6,6,2,5,2,8,4,4,6,6,2,4,2,7,4,4,7,7,6,6,2,8,3,3,5,5,4,2,2,2,4,4,6,6,2,5,2,8,4,4,6,6,2,4,2,7,4,4,7,7,
 6,6,2,8,3,3,5,5,3,2,2,2,3,4,6,6,2,5,2,8,4,4,6,6,2,4,2,7,4,4,7,7,6,6,2,8,3,3,5,5,4,2,2,2,5,4,6,6,2,5,2,8,4,4,6,6,2,4,2,7,4,4,7,7,

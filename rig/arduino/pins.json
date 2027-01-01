@@ -1,0 +1,22 @@
+{
+  "about": "One list of pins for draw.py (pictures) and check_wiring.py (test). Firmware: pad.c. Console pins: the usual 15-pin clone layout on NESdev; 'measured' says what was measured on this IQ-2000.",
+  "console": [
+    {"pin": 1, "sig": "GND", "measured": "4.85 V from pin 1 to pin 15 (pin 1 is the low side). Continuity to the AV shell did not beep, about 200: not settled"},
+    {"pin": 2, "sig": "AUDIO", "measured": null},
+    {"pin": 8, "sig": "Data", "measured": "Works on the real console with 1P and 2P (2027-01-01)"},
+    {"pin": 9, "sig": "Clock", "measured": "Works on the real console with 1P and 2P (2027-01-01)"},
+    {"pin": 12, "sig": "Latch", "measured": "Works on the real console with 1P and 2P (2027-01-01)"},
+    {"pin": 15, "sig": "+5V", "measured": "4.85 V to pin 1"}
+  ],
+  "wires": [
+    {"step": 1, "name": "GND", "port": "1P", "pin": 1, "uno": "GND", "dir": "common", "hole": "i1"},
+    {"step": 2, "name": "Latch", "port": "1P", "pin": 12, "uno": "2", "dir": "in", "hole": "a1", "r": [1, 5], "jump": "e5"},
+    {"step": 3, "name": "1P Clock", "port": "1P", "pin": 9, "uno": "3", "dir": "in", "hole": "a7", "r": [7, 11], "jump": "e11"},
+    {"step": 4, "name": "2P Clock", "port": "2P", "pin": 9, "uno": "8", "dir": "in", "hole": "a25", "r": [25, 29], "jump": "e29"},
+    {"step": 5, "name": "1P Data", "port": "1P", "pin": 8, "uno": "6", "dir": "out", "hole": "a13", "r": [13, 17], "jump": "e17"},
+    {"step": 6, "name": "2P Data", "port": "2P", "pin": 8, "uno": "7", "dir": "out", "hole": "a19", "r": [19, 23], "jump": "e23"}
+  ],
+  "pulldown": {"from": "d1", "to": "g1", "gnd": "j1", "ohm": "10k"},
+  "expect": {"latch_per_s": [50, 70], "clocks": 8},
+  "ports": {"2P": "the port marked JOYSTICK-2 on the side of the console", "1P": "the other one"}
+}

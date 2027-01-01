@@ -4,11 +4,13 @@ use std::sync::Arc;
 pub struct Run { pub start: usize, pub len: usize, pub pads: [u8; 2] }
 /// Buttons in the order of their lanes.
 pub const KEYS: [(u8, &str); 8] = [(2, "←"), (8, "↑"), (4, "↓"), (1, "→"), (64, "B"), (128, "A"), (32, "選"), (16, "始")];
-pub struct Script { pub name: String, pub total: usize, pub runs: Vec<Run>, pub reads: bool, pub lanes: Vec<(usize, usize)> } // reads: one entry for each time the console reads the pads, not one for each frame. lanes: (player, number in KEYS) of the buttons this file uses
+pub struct Script { pub name: String, pub total: usize, pub runs: Vec<Run>, pub reads: bool, pub open: bool, pub lanes: Vec<(usize, usize)> } // reads: one entry for each time the console reads the pads, not one for each frame. lanes: (player, number in KEYS) of the buttons this file uses
 impl Script {
     pub fn new(name: String, v: &[[u8; 2]], reads: bool) -> Arc<Self> {
-        let mut runs: Vec<Run> = vec![]; for (i, &p) in v.iter().enumerate() { match runs.last_mut() { Some(r) if r.pads == p => r.len += 1, _ => runs.push(Run { start: i, len: 1, pads: p }) } } let lanes = (0..2).flat_map(|p| (0..8).map(move |k| (p, k))).filter(|&(p, k)| runs.iter().any(|r| r.pads[p] & KEYS[k].0 != 0)).collect(); Arc::new(Script { name, total: v.len(), runs, reads, lanes })
+        let mut runs: Vec<Run> = vec![]; for (i, &p) in v.iter().enumerate() { match runs.last_mut() { Some(r) if r.pads == p => r.len += 1, _ => runs.push(Run { start: i, len: 1, pads: p }) } } let lanes = (0..2).flat_map(|p| (0..8).map(move |k| (p, k))).filter(|&(p, k)| runs.iter().any(|r| r.pads[p] & KEYS[k].0 != 0)).collect(); Arc::new(Script { name, total: v.len(), runs, reads, open: false, lanes })
     }
+    /// A list that is still growing: what has been pressed so far.
+    pub fn open(name: &str, v: &[[u8; 2]]) -> Arc<Self> { let mut s = Script::new(name.into(), v, false); Arc::get_mut(&mut s).unwrap().open = true; s }
     /// .pads (console_rig/host/rig.py), .fm2 (FCEUX), or text with two hexadecimal numbers a line (data/final.txt). A=80 B=40 Select=20 Start=10 Up=8 Down=4 Left=2 Right=1.
     pub fn read(path: &str) -> Result<Arc<Self>, String> {
         let b = std::fs::read(path).map_err(|e| format!("{path}: {e}"))?; let name = path.rsplit('/').next().unwrap_or(path).to_string();

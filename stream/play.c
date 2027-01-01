@@ -1,0 +1,18 @@
+// play ROM TYPED.txt PACKETS LOG PICTURES READINGS [LATE] : types the program in, then gives it PACKETS (two bytes for every reading of the pads, in the order the console asks) and measures whether it keeps time.
+// LOG: every write to the sound chip (cycle, address, value). PICTURES: 256x240 colour numbers for each frame after the program has started ("-" = none). READINGS: everything the pads gave, from power-on, two bytes each: this is the list for the Uno.
+// Environment: GO WAIT HIT = addresses of these labels (hex); MISS=5 hides 5 % of the picture signals, as the real chip sometimes does.
+#include "../emu/nes.h"
+#include "../emu/multicart.h"
+static FILE *lg, *rd_; static u8 *S; static long N, at, started = -1, loops, late, vbad, wmin = 1 << 30, wmax, vmax, missed, hits, nohit; static int go, wait_, hit, miss; static uint64_t w0; static uint32_t lastf;
+static void latch(NES *n) { if (started >= 0) { n->pad[0] = at < N ? S[2 * at] : 0; n->pad[1] = at < N ? S[2 * at + 1] : 0; at++; } fputc(n->pad[0], rd_); fputc(n->pad[1], rd_); }
+static void ex(NES *n, u16 pc, u8 op) { if (pc == 0x400 && started < 0) started = n->frame; if (pc >= 0x800 || started < 0) return;
+  if (op == 0x8d || op == 0x8e || op == 0x8c || op == 0x9d) { u16 a = n->ram[pc + 1] | n->ram[pc + 2] << 8; if (op == 0x9d) a += n->x; int v = op == 0x8e ? n->x : op == 0x8c ? n->y : n->a;
+    if (a >= 0x4000 && a < 0x4016 && a != 0x4014) fprintf(lg, "%llu %x %d\n", (unsigned long long)n->cyc, a, v); if (loops && a == 0x2007 && n->ev >= 2) vbad++; if (loops && a == 0x2001 && n->dot / 3 > vmax) vmax = n->dot / 3; }
+  if (pc == wait_ && miss && n->vbl && n->ev < 2 && n->frame != lastf) { lastf = n->frame; if (rand() % 100 < miss) { n->vbl = 0; missed++; } }
+  if (pc == wait_ && !w0) w0 = n->cyc; if (pc == go && w0) { long w = n->cyc - w0; if (getenv("EACH")) fprintf(stderr, "%d %ld %d\n", n->ram[0x10] >> 7, w, n->hit >= 0 || n->sp0); if (loops++ > 2) { if (w < wmin) wmin = w; if (w > wmax) wmax = w; if (n->ev >= 2) late++; } w0 = 0; } if (pc == hit && loops > 2) { if (n->sp0) hits++; else nohit++; } }
+int main(int c, char **v) { nes_load(v[1]); FILE *f = fopen(v[3], "rb"); fseek(f, 0, 2); N = ftell(f) / 2; rewind(f); S = malloc(2 * N + 2); if (fread(S, 2, N, f) != N) return 1; lg = fopen(v[4], "w"); FILE *p = v[5][0] == '-' ? 0 : fopen(v[5], "wb"), *t = fopen(v[2], "r"); rd_ = fopen(v[6], "wb");
+  go = strtol(getenv("GO"), 0, 16); wait_ = strtol(getenv("WAIT"), 0, 16); hit = strtol(getenv("HIT"), 0, 16); miss = getenv("MISS") ? atoi(getenv("MISS")) : 0; static NES n; cart_power(&n); h_exec = ex; h_latch = latch; static u8 o[61440]; unsigned x, y; int k = 0;
+  int d = c > 7 ? atoi(v[7]) : -2; for (; d > 0; d--) nes_frame(&n, 0, 0); for (; d < 0; d++) if (fscanf(t, "%x %x", &x, &y) != 2) return 1;      // LATE: the list begins so many frames late; -2 = as it was made
+  while (started < 0 && k < 30000) { if (fscanf(t, "%x %x", &x, &y) != 2) x = y = 0; nes_frame(&n, x, y); k++; } if (started < 0) { puts("the program did not start"); return 1; }
+  long F = 0, lim = atol(getenv("FRAMES") ? getenv("FRAMES") : "100000000"); while (at < N + 5 && F < lim && !n.jam) { nes_frame(&n, 0, 0); F++; if (p) { render(&n, o); fwrite(o, 1, sizeof o, p); } }
+  printf("started in frame %d; %ld pictures, %ld times round; waits %ld-%ld cycles; %ld late, %ld signals hidden; writes outside the blank %ld; picture on again %ld cycles after the blank began (limit 2273); split found %ld, not found %ld; readings used %ld of %ld%s\n", k, F, loops, wmin, wmax, late, missed, vbad, vmax, hits, nohit, at, N, n.jam ? " JAMMED" : ""); return 0; }
