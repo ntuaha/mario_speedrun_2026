@@ -42,13 +42,13 @@ li{margin:.35rem 0}
 <h1>紅白機 digital twin<br>開發日誌</h1>
 <p class="sub">讓一台真的任天堂紅白機和電腦裡的模擬器，在同一個時刻做同一件事，並隨時看得出兩邊差在哪裡。</p>
 <p class="sub"><a href="https://ntuaha.github.io/">ntuaha</a> · 2026 年 12 月 30 日開始，持續更新</p>
-<nav class="btns" aria-label="連結"><a href="#status">目前進度</a><a href="#d1230">12/30</a><a href="#d1231">12/31</a><a href="#next">接下來</a><a href="../wiring/">接線教學</a><a href="../music/">自己唱小星星</a><a href="../">2-1 破關</a><a href="https://github.com/ntuaha/mario_speedrun_2026/tree/main/rig">程式碼</a><a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/docs/digital-twin-log.zh-Hant.md">GitHub 版</a></nav></div></header>
+<nav class="btns" aria-label="連結"><a href="#status">目前進度</a><a href="#d1230">12/30</a><a href="#d1231">12/31</a><a href="#d0101">1/1</a><a href="#next">接下來</a><a href="../wiring/">接線教學</a><a href="../music/">自己唱小星星</a><a href="../">2-1 破關</a><a href="https://github.com/ntuaha/mario_speedrun_2026/tree/main/rig">程式碼</a><a href="https://github.com/ntuaha/mario_speedrun_2026/blob/main/docs/digital-twin-log.zh-Hant.md">GitHub 版</a></nav></div></header>
 
 <section class="soft"><div class="w"><figure><a href="../../media/digital_twin_2026-12-31.png"><img src="../../media/digital_twin_2026-12-31.png" width="1508" height="896" alt="視窗截圖：左邊是實機畫面，右邊是模擬器畫面，下方是手把、差距、模擬器記憶體和 Arduino，最右側是指令表"></a>
 <figcaption>左邊是實機，右邊是模擬器，兩邊播的都是標題示範。<strong>手把、Arduino 和右側指令表的內容是測試用的假資料</strong>，和畫面裡的瑪利歐無關。點圖可看原尺寸。</figcaption></figure></div></section>
 
-<section id="status"><div class="w"><h2>目前進度（2026-12-31）</h2>
-<div class="t"><table><thead><tr><th>部分</th><th>狀態</th></tr></thead><tbody><tr><td>看到實機畫面</td><td>完成。擷取卡 1080p，到螢幕約 23～33 ms</td></tr><tr><td>知道實機播到第幾幀</td><td>完成，但只限沒人按手把的標題示範</td></tr><tr><td>模擬器同步顯示同一幀</td><td>完成，同樣只限標題示範</td></tr><tr><td>看到記憶體</td><td>只有模擬器的，實機的讀不到</td></tr><tr><td>手把、指令表、Arduino 顯示區</td><td>畫面完成，只用假資料測過</td></tr><tr><td>Arduino 送按鍵給實機</td><td>還沒接</td></tr><tr><td>兩邊吃同一份按鍵</td><td>還沒做。做到這一步，才是真正的 digital twin</td></tr></tbody></table></div>
+<section id="status"><div class="w"><h2>目前進度（2027-01-01）</h2>
+<div class="t"><table><thead><tr><th>部分</th><th>狀態</th></tr></thead><tbody><tr><td>看到實機畫面</td><td>完成。擷取卡 1080p</td></tr><tr><td>手把、指令表、Arduino 顯示區</td><td>完成，已接上真的 Uno</td></tr><tr><td>Arduino 送按鍵給實機</td><td>完成。1P、2P 都送得到，也能照清單播放</td></tr><tr><td>在實機跑速通</td><td>完成。1-2 直接到結局，以及 32 關全破</td></tr><tr><td>讀出卡帶內容</td><td>程式 32 KB 完成，圖案 8 KB 還沒讀</td></tr><tr><td>模擬器同步顯示同一幀</td><td>標題示範完成。有人玩的時候還不行</td></tr><tr><td>看到記憶體</td><td>只有模擬器的，實機的讀不到</td></tr><tr><td>兩邊吃同一份按鍵</td><td>清單已經是同一份，但還沒即時同步。做到這一步，才是真正的 digital twin</td></tr></tbody></table></div>
 </div></section>
 
 <section class="soft" id="d1230"><div class="w"><h2>2026-12-30</h2>
@@ -63,8 +63,18 @@ li{margin:.35rem 0}
 <div class="step"><h3>為什麼「差異圖」亮的都是物件</h3><p>看起來像物件的位置錯了，其實是比法造成的。這張圖比的是每一格「比周圍亮多少」，天空整片一樣亮，所以不會亮；水管和文字有邊緣，兩邊只要有一點不同就會顯示。</p><p>抽 139 張畫面來量：直接比亮度時，平坦處差 32、其他地方差 30（滿分 255），整張其實差不多。實機的顏色較暗、邊緣較糊，合計解釋約四分之一的差異，其餘還沒分開量。</p></div>
 </div></section>
 
-<section class="soft" id="next"><div class="w"><h2>接下來</h2>
-<ol><li>接上 Arduino，讓它把按鍵送給實機，並回報送到第幾筆。</li><li>讓模擬器吃同一份按鍵，不再靠看畫面猜進度。這樣有人玩的時候也能同步。</li><li>量主機到擷取卡的延遲，以及聲音和畫面差多少。</li><li>讀出卡帶內容，查明起跑位置為什麼偏右。</li></ol><p class="more">To Be continued...</p>
+<section class="soft" id="d0101"><div class="w"><h2>2027-01-01</h2>
+<div class="step"><h3>接上 Arduino，選單卻按錯鍵</h3><p>六條線接好後，送 B 會換頁，送 Select 卻進了遊戲：每個鍵都被認成下一個鍵。一開始懷疑線沒接好，是錯的。</p><p>真正的原因在 Uno 的韌體：它漏掉第一下 Clock，後面的鍵全部晚一格。修好後選單正常。圖解在<a href="../wiring/#signal">接線教學</a>。</p></div>
+<div class="step"><h3>第一次在實機跑速通</h3><p>跑的是 <a href="../1-2/">1-2 直接跳到結局</a>的路線，約 57 秒。第五次成功，但畫面顯示世界 0-2，字樣是「公主在別的城堡」，不是真結局。</p><p>改了收尾，多花 14 幀。主機重開後再跑，走到真結局，分數、金幣、時間都和模擬器相同。</p><figure><a href="../../media/digital-twin/ending.jpg"><img src="../../media/digital-twin/ending.jpg" width="1280" height="600" alt="左邊是實機，右邊是模擬器，都走到真結局" loading="lazy"></a><figcaption>左邊是實機，右邊是模擬器，都走到真結局</figcaption></figure><p><strong>學到的事：</strong>同一份按鍵要有同樣的結果，起點就要完全一樣。中間有一次死掉，是因為遊戲記得「已經破過關」，把香菇怪換成了甲蟲。關掉主機電源才清得掉。</p></div>
+<div class="step"><h3>實機自己唱小星星</h3><p>用同一個漏洞，把一小段程式用手把送進主機，放開手把後，主機自己唱《小星星》。一次成功，42 個音都正確。做法和影片在<a href="../music/">自己唱小星星</a>。</p></div>
+<div class="step"><h3>32 關第一次實跑，停在 1-4</h3><p>清單來自 HappyLee 和 Mars608 的不跳關紀錄。1-1 到 1-3 都過了，1-4 被火棒打死。放開 B 之後，模擬器的瑪利歐保持跑速，實機的卻立刻慢下來。</p></div>
+<div class="step"><h3>用手把讀出卡帶</h3><p>不拆卡帶，讓主機把 32 KB 程式印在螢幕上，再從錄影讀回數字。</p><figure style="max-width:520px;margin-inline:auto"><a href="../../media/digital-twin/dump.jpg"><img src="../../media/digital-twin/dump.jpg" width="1280" height="1200" alt="實機正在印出卡帶內容" loading="lazy"></a><figcaption>實機正在印出卡帶內容</figcaption></figure><ul><li>32,768 個位元組全部讀到，沒有互相矛盾。</li><li>和標準版不同的有 <strong>30 個位元組</strong>。</li><li>其中一個讓放開 B 後的跑速從維持 10 幀變成 1 幀，這就是 1-4 失敗的原因。</li><li>另一個就是世界顯示 0-2 的原因。</li></ul><p>把讀到的內容放進模擬器，1-4 的失敗完全重現。</p><figure><a href="../../media/digital-twin/three.jpg"><img src="../../media/digital-twin/three.jpg" width="1510" height="1022" alt="同一份按鍵，三種結果" loading="lazy"></a><figcaption>同一份按鍵，三種結果</figcaption></figure></div>
+<div class="step"><h3>照這張卡改清單</h3><p>68,017 格裡改了 735 格，大多是丟火球的時機。在模擬器從頭連續跑完，每一關開始的時間都沒有變慢。</p></div>
+<div class="step"><h3>32 關全破（1/2 凌晨）</h3><p>00:06 開始，<strong>第一次就從 1-1 一路走到公主</strong>，沒有少一條命。用真人排行榜的計時方式約 18 分 33.5 秒。這是電腦照清單按的，不能和真人同榜。</p><figure><a href="../../media/digital-twin/levels.jpg"><img src="../../media/digital-twin/levels.jpg" width="1600" height="752" alt="32 關各一張，由左到右是世界 1 到 8" loading="lazy"></a><figcaption>32 關各一張，由左到右是世界 1 到 8</figcaption></figure><p><a href="https://youtu.be/O3ijamh54Bc">看完整影片（YouTube）</a></p></div>
+</div></section>
+
+<section id="next"><div class="w"><h2>接下來</h2>
+<ol><li>讀出卡帶的 8 KB 圖案，讓模擬器的畫面也和這張卡一樣。</li><li>讓模擬器即時吃同一份按鍵，這樣有人玩的時候也能同步。</li><li>把主機到擷取卡約 0.3 秒的延遲拆開來量，看時間花在哪裡。</li><li>用讀出來的卡帶內容，查明標題示範的起跑位置為什麼偏右。</li></ol><p class="more">To Be continued...</p>
 <p><strong>有 AI 協助。</strong>由 ntuaha 主導，Claude Code 協助寫程式、測試和撰寫日誌。</p></div></section>
 
 <footer><div class="w">這是非官方的研究與教學專案，與任天堂無關。Super Mario Bros. 是任天堂的商標。本專案不提供 ROM。版型參考 <a href="https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/">3D Gaussian Splatting</a> 專案網頁。</div></footer>
