@@ -3,7 +3,7 @@
   rig/arduino/svg/NAME_LANG.svg        for the web site
   out/wiring/NAME_LANG.png             3840 x 2160, white
   out/wiring/NAME_LANG_clear.png       3840 x 2160, no background, outlined text: lies over video
-NAME: uno, port, ports, breadboard, voltage, measure, meter, four, six, check, sfc, and breadboard_step0 … 6 (one wire more each time; PNG only). LANG: zh, en.
+NAME: uno, port, ports, breadboard, voltage, measure, meter, four, six, check, sfc, signal, shift, loop, gear, shield, plug, and breadboard_step0 … 6 (one wire more each time; PNG only). LANG: zh, en.
 The PNGs need Google Chrome. --svg makes the SVGs only. Names after the command draw only those: draw.py port voltage"""
 import json, os, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -246,6 +246,55 @@ def meter(s):
     card(606, 212, V, ("線通不通 → 蜂鳴 或 Ω 200", "Is it connected? → buzzer or Ω 200"), [(("嗶一聲，或接近 0＝通。", "A beep, or near 0: connected."), 1), (("最左邊只有一個 1，或 OL＝不通。", "A lone 1 at the left, or OL: not connected."), 1), (("主機關掉、USB 拔掉才能量。", "Console off and USB out first."), 0)])
     card(834, 206, R, ("不要用：A、mA 檔和 10A 孔", "Do not use: the A and mA ranges, the 10A socket"), [(("電流檔就像一條電線。拿去碰 5V 和 GND，等於短路。", "On these ranges the meter is like a piece of wire:"), 1), (("會燒斷電表的保險絲，也可能傷到主機。", "across 5 V and GND it is a short circuit. It blows the meter's fuse"), 0), (("換檔之前，兩支筆先離開。", "and may harm the console. Lift both probes before turning the dial."), 0)], "#fdeeee")
 
+def hood(s, x, y, w, h):                                                 # a 15-hole plug
+    s.add(f'<path d="M{x} {y} H{x + w} L{x + w - 16} {y + h} H{x + 16} Z" fill="#3a3a3a" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/>')
+    for n, m, yy in ((8, 26, 30), (7, 40, 62)):
+        for i in range(n): s.add(f'<circle cx="{x + m + i * (w - 2 * m) / (n - 1):.1f}" cy="{y + yy}" r="8" fill="#bbb"/>')
+
+def shield(s):
+    s.head("擴展板預想圖：疊在 Uno 上，不用麵包板", "The idea for a shield: it sits on the Uno, no breadboard", "示意圖，還不是設計完成的板子。實際位置和大小會照設計檔調整。", "A sketch, not a finished board. Places and sizes will follow the real design.")
+    G, B, V, R, K = "#14803c", "#145cd6", "#6a4ce2", COL["+5V"], COL; bl = "#4a6d94"
+    s.box(60, 420, 210, 150); s.t(165, 488, s.T("電腦", "Computer"), 32, a="middle", b=1, on=1); s.t(165, 526, s.T("USB-A 或 C", "USB-A or C"), 24, MUTE, "middle", on=1); s.path("M272 495 H430", bl, 14); s.t(330, 410, s.T("USB 線", "USB cable"), 24, bl, "middle", 1)
+    s.box(410, 250, 780, 560, "#dbe8f6", bl, 22, 4); s.box(392, 430, 120, 130, "#ccc"); s.t(452, 505, "USB", 26, a="middle", b=1, on=1); s.t(430, 790, s.T("下層：Uno（韌體不用改）", "Below: the Uno (same firmware)"), 26, bl, b=1, on=1); s.box(530, 210, 650, 540, "#12633a", "#0b3f24", 18, 4)
+    for y, n in ((236, 15), (700, 13)):
+        s.box(560, y - 6, n * 36 + 14, 34, "#222", "#222", 4, 0)
+        for i in range(n): s.add(f'<rect x="{570 + i * 36}" y="{y + 2}" width="18" height="18" rx="3" fill="#d9b44a"/>')
+    for i, (v, n) in enumerate((("1k", "Latch"), ("1k", "1P Clock"), ("1k", "2P Clock"), ("1k", "1P Data"), ("1k", "2P Data"), ("10k", "Latch–GND"))):
+        y = 330 + i * 60; s.add(f'<path d="M600 {y} H790" stroke="#d9d9d9" stroke-width="5"/><rect x="635" y="{y - 17}" width="120" height="34" rx="15" fill="#e8d3a2" stroke="#8a6a2f" stroke-width="2"/>')
+        for j, c in enumerate(("#7a3d12", "#111", R if v == "1k" else "#e07a10", "#c8992a")): s.add(f'<rect x="{653 + j * 22 + (8 if j == 3 else 0)}" y="{y - 17}" width="9" height="34" fill="{c}"/>')
+        s.t(806, y + 9, v, 24, "#fff", b=1, on=1); s.t(866, y + 9, n, 23, "#fff", on=1)
+    for k, (y, py, w) in enumerate(((345, 270, ("GND", "Latch", "Clock", "Data")), (525, 640, ("GND", "Clock", "Data")))):
+        s.box(1084, y, 96, 150, "#f7f7f2", INK, 6, 3); s.t(1066, y + 84, f"{k + 1}P", 40, "#fff", "end", 1, on=1); hood(s, 1560, py, 250, 92); s.t(1685, py - 16, s.T(("插主機 1P", "插主機 2P（JOYSTICK-2）")[k], ("console port 1P", "console port 2P (JOYSTICK-2)")[k]), 27, a="middle", b=1)
+        for i in range(5): s.add(f'<rect x="1104" y="{y + 13 + i * 27}" width="24" height="16" fill="#c9a640"/>')
+        for i, n in enumerate(w): a = y + 21 + i * 27; e = py + 24 + i * 17; s.add(f'<path d="M1182 {a} H1250 C1400 {a} 1400 {e} 1556 {e}" fill="none" stroke="{K[n]}" stroke-width="8"/>')
+        s.t(1400, py + 150, s.T("、", ", ").join(w), 25, b=1); s.t(1400, py + 182, s.T("＋5V 剪斷包好，不接", "+5V: cut, insulated, not connected"), 25, R, b=1)
+    for x, w, c, h, r in ((60, 590, G, ("好處", "Why"), (("電阻焊死，不外露、不鬆脫。", "Resistors are soldered: nothing bare or loose."), ("接頭有方向，插不反，可以整條拔。", "Keyed plugs: they fit one way only."))), (670, 590, B, ("大小", "Size"), (("和 Uno 差不多，約 7 × 5.5 公分。", "About the size of the Uno, 7 × 5.5 cm."), ("可以再列印一個外殼裝起來。", "A printed case can go around it."))), (1280, 580, V, ("換成超任", "Super Famicom"), (("板子不換，只換兩條線。", "Same board, two other cables."), ("15 針線換成 7 針線（還沒實測）。", "7-pin instead of 15-pin (not tested yet).")))):
+        s.box(x, 880, w, 150, "#fff", c, 16, 4); s.t(x + 24, 924, s.T(*h), 29, c, b=1, on=1); [s.t(x + 24, 964 + i * 36, s.T(*q), 25, on=1) for i, q in enumerate(r)]
+
+def plug(s):
+    s.head("接到主機的插頭：三種做法", "A plug for the console: three ways", "主機端是 15 根針，插座很深，所以要用「長的 15 孔母頭」。一般電腦用的 D-Sub 15 孔可能插不到底。", "The console has 15 pins in a deep socket, so the plug must be a long 15-hole one. An ordinary computer D-sub may not reach.")
+    G, B, V, R = "#14803c", "#145cd6", "#6a4ce2", COL["+5V"]; y = 285; wire = ("#222", COL["Latch"], COL["Clock"], COL["Data"], R)
+    for i, (c, t, sub, ls) in enumerate(((G, ("A　剪手把的線", "A  Cut a pad's cable"), ("最不容易插不合", "the best chance of a good fit"), (("找一支 15 孔的副廠手把", "Take a clone pad with a 15-hole plug"), ("剪斷線，留插頭那一段", "Cut the cable, keep the plug end"), ("裡面通常只有 5 條線，用其中 4 條", "Usually only 5 wires inside; you use 4"), ("剪之前先插插看", "Try it in the console before you cut"))), (B, ("B　用現成的半截線", "B  A ready-made half cable"), ("一頭插頭，一頭是裸線", "a plug at one end, bare wires at the other"), (("要標明適用 Neo Geo、Famicom", "Must say it fits Neo Geo or Famicom"), ("延長線也行，留「孔」的那端剪開", "Or cut an extension: keep the end with holes"), ("線比較多，要自己挑出 4 條", "It has more wires: find the 4 you need"), ("沒用到的線，每條都要包好", "Insulate every wire you do not use"))), (V, ("C　3D 列印插頭", "C  A 3D-printed plug"), ("最像商品，適合做很多個", "most like a product, good for many"), (("列印外殼，插進圓孔端子再焊線", "Print a shell, fit round female pins, solder"), ("有公開的 Famicom 版可以參考", "An open Famicom design exists"), ("小天才的孔形要先量再改", "Measure your own socket and adapt it"), ("第一次要多試幾次尺寸", "Expect a few tries to get the size right"))))):
+        x = 40 + i * 620; s.box(x, 145, 600, 520, "#fff", c, 18, 4); s.t(x + 26, 195, s.T(*t), 34, c, b=1, on=1); s.t(x + 26, 234, s.T(*sub), 25, MUTE, on=1); cap = lambda cx, a, col=c: s.t(cx, y + 124, s.T(*a), 24, col, "middle", col == c, on=1)
+        if i < 2: hood(s, x + 40, y + 10, 190, 76)
+        if i == 0: s.add(f'<path d="M{x + 232} {y + 46} H{x + 330} M{x + 372} {y + 46} H{x + 430}" stroke="#444" stroke-width="16"/><path d="M{x + 338} {y + 18} L{x + 364} {y + 74} M{x + 364} {y + 18} L{x + 338} {y + 74}" stroke="{R}" stroke-width="7" stroke-linecap="round"/>'); s.box(x + 430, y + 4, 140, 86, "#ddd", INK, 12, 3); s.add(f'<circle cx="{x + 462}" cy="{y + 47}" r="17" fill="#555"/><circle cx="{x + 518}" cy="{y + 47}" r="11" fill="{R}"/><circle cx="{x + 546}" cy="{y + 47}" r="11" fill="{R}"/>'); cap(x + 135, ("留這段", "keep")); cap(x + 351, ("剪這裡", "cut"), R); cap(x + 500, ("不用", "not used"), MUTE)
+        elif i == 1:
+            s.add(f'<path d="M{x + 232} {y + 46} H{x + 430}" stroke="#444" stroke-width="16"/>')
+            for j, q in enumerate(wire): s.add(f'<path d="M{x + 430} {y + 46} C{x + 470} {y + 46} {x + 470} {y + 6 + j * 20} {x + 540} {y + 6 + j * 20}" fill="none" stroke="{q}" stroke-width="6"/><path d="M{x + 540} {y + 6 + j * 20} H{x + 560}" stroke="#c9a640" stroke-width="6"/>')
+            cap(x + 135, ("長母頭", "long plug")); cap(x + 500, ("裸線", "bare wires"))
+        else:
+            s.add(f'<path d="M{x + 50} {y} H{x + 290} L{x + 274} {y + 92} H{x + 66} Z" fill="#efeaff" stroke="{c}" stroke-width="5"/>')
+            for n, m, yy, on in ((8, 76, 30, (0, 7)), (7, 89, 64, (3, 6))):       # holes as seen from the front of the plug: pin 1 on the right
+                for j in range(n): s.add(f'<circle cx="{x + m + j * 27}" cy="{y + yy}" r="9" fill="{c if j in on else "#fff"}" stroke="{c}" stroke-width="3"/>')
+            for j in range(4): s.add(f'<rect x="{x + 360}" y="{y + 6 + j * 23}" width="90" height="13" rx="4" fill="#d9b44a" stroke="#8a6a2f" stroke-width="2"/><path d="M{x + 450} {y + 12 + j * 23} H{x + 560}" stroke="#555" stroke-width="5"/>')
+            cap(x + 170, ("列印的外殼", "printed shell")); cap(x + 455, ("圓孔端子，只放 4 個", "round pins, only 4"))
+        for j, l in enumerate(ls): s.add(f'<circle cx="{x + 36}" cy="{470 + j * 46}" r="6" fill="{c}"/>'); s.t(x + 54, 479 + j * 46, s.T(*l), s.T(26, 25), on=1)
+    s.box(40, 690, 1120, 340, r=18, sw=4); s.t(66, 738, s.T("線要怎麼認：不要看顏色，用電表蜂鳴檔一條一條找", "Which wire is which: not by colour, but with the meter's buzzer"), 30, b=1, on=1); both, one = ("1P、2P 都接", "1P and 2P"), ("只接 1P", "1P only")
+    for j, (n, a, w) in enumerate(((1, "GND", both), (12, "Latch", one), (9, "Clock", both), (8, "Data", both), (15, "+5V", ("剪短，用熱縮套管包好，不要接", "cut short, cover with heat shrink, connect nowhere")))):
+        yy = 790 + j * 48; s.add(f'<path d="M66 {yy - 9} H140" stroke="{wire[j]}" stroke-width="12" stroke-linecap="round"/>'); s.t(170, yy, s.T(f"{n} 號", f"pin {n}"), 28, wire[j], b=1, on=1); s.t(290, yy, a, 28, b=1, on=1); s.t(420, yy, s.T(*w), 27, R if j == 4 else INK, on=1)
+    s.box(1180, 690, 700, 340, "#fdeeee", R, 18, 4); s.t(1206, 738, s.T("一定要注意", "Take care"), 30, R, b=1, on=1)
+    for j, (l, b) in enumerate(((("插頭上的孔，左右和主機的針相反，", "The plug's holes are the mirror image of the pins:"), 0), (("要用電表從孔量到線頭，不要用看的。", "measure from hole to wire end, do not guess."), 1), (("剪線前先確認插頭插得進主機。", "Check that the plug fits before you cut."), 0), (("量線和接線時，主機關、USB 拔。", "Console off and USB out while you work."), 0), (("第一次通電前，量 GND 和 +5V 沒有相通。", "Before power: GND and +5V must not be joined."), 0))): s.t(1206, 790 + j * 48, s.T(*l), s.T(27, 26), b=b, on=1)
+
 def four(s):
     s.head("第一次接主機：只接 4 條線", "First time on the console: four wires only", "照實際接好的麵包板顏色。主機關、USB 拔掉才接。正對插孔看，8 根那排在上。", "Colours of the board as built. Console off and USB out while wiring. Look into the port, row of 8 on top.")
     C = {"r": "#d01818", "n": "#8a5a2b", "b": "#1f4fc4", "g": "#14803c", "o": "#f08020", "y": "#f2c200"}; G = "#14803c"; a = 900
@@ -370,7 +419,7 @@ def main():
     os.makedirs(OUT, exist_ok=True); os.makedirs(f"{HERE}/svg", exist_ok=True); jobs = []; tmp = tempfile.mkdtemp()
     want = [a for a in sys.argv[1:] if a[0] != "-"]
     for l in ("zh", "en"):
-        for n, f, k in [(f.__name__, f, {}) for f in (uno, port, ports, breadboard, voltage, measure, meter, four, six, check, sfc, signal, shift, loop, gear)] + [(f"breadboard_step{i}", breadboard, {"upto": i, "step": True}) for i in range(7)]:
+        for n, f, k in [(f.__name__, f, {}) for f in (uno, port, ports, breadboard, voltage, measure, meter, four, six, check, sfc, signal, shift, loop, gear, shield, plug)] + [(f"breadboard_step{i}", breadboard, {"upto": i, "step": True}) for i in range(7)]:
             if want and n not in want: continue
             for clear in (False, True):
                 s = Pic(l, clear); f(s, **k); name = f"{n}_{l}" + "_clear" * clear
