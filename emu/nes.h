@@ -2,6 +2,9 @@
 // 6502 全部指令 (含常見非官方)、逐指令時脈、NMI、sprite-0、OAM DMA、奇數幀少 1 點。不含聲音。
 // 一「幀」= 從 vblank 開始到下一次 vblank 之前。
 #pragma once
+#ifdef MULTI                // 110-in-1 (iNES 225): 2 MB program + 1 MB pictures; the ADDRESS of a write to $8000 and up chooses everything
+#define CNROM               // the pictures are switched, so it needs the same exact timing
+#endif
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -17,8 +20,30 @@ typedef struct {
   int late;                // 開畫面晚了幾條線 (背景往下移)
   u8 ev;                   // 本幀已處理的事件數
   uint32_t frame, polls; uint64_t cyc;
+#ifdef CNROM
+#ifdef MULTI
+  u8 p0, p1, mir, keep[4]; // 16 KB at $8000 and at $C000; 1 = horizontal mirroring; four half bytes at $5FF0 in which the menu keeps its place
+#endif
+  u8 bank;                 // 8 KB 圖案的第幾組
+  u8 seen, mute;           // 旗標剛亮就被 $2002 讀掉; 這次中斷被讀取壓掉
+#endif
 } NES;
+#ifdef MULTI
+static u8 BP[0x200000], BC[0x100000];
+#define PRG_(n, a) BP[((a) & 0x4000 ? (n)->p1 : (n)->p0) << 14 | ((a) & 0x3fff)]
+#define CHR (BC + n->bank * 0x2000)
+#define NTA(n, a) ((n)->mir ? ((a) >> 1 & 0x400) | ((a) & 0x3ff) : (a) & 0x7ff)
+static void multi(NES *n, u16 a) { int h = a >> 14 & 1, p = (a >> 6 & 63) | h << 6; n->bank = (a & 63) | h << 6; n->mir = a >> 13 & 1; if (a >> 12 & 1) n->p0 = n->p1 = p; else { n->p0 = p & 126; n->p1 = p | 1; } }
+#elif defined CNROM         // mapper 3: 32 KB 程式、最多 32 KB 圖案，寫 $8000 以上換組
+static u8 PRG[0x8000], CHRS[4][0x2000];
+#define CHR CHRS[n->bank]
+#else
 static u8 PRG[0x8000], CHR[0x2000];
+#endif
+#ifndef MULTI
+#define PRG_(n, a) PRG[(a) & 0x7fff]
+#define NTA(n, a) ((a) & 0x7ff)
+#endif
 // 追蹤掛鉤 (每個執行緒各自)；NULL = 關閉
 static __thread void (*h_exec)(NES *, u16 pc, u8 op);
 static __thread void (*h_write)(NES *, u16 pc, u16 addr, u8 old, u8 val);
@@ -27,14 +52,20 @@ static __thread u16 cur_pc;
 
 static int nes_load(const char *f) {
   FILE *h = fopen(f, "rb"); u8 b[16]; if (!h) return 1;
+#ifdef MULTI
+  int ok = fread(b, 1, 16, h) == 16 && b[4] == 128 && b[5] == 128 && fread(BP, 1, sizeof BP, h) == sizeof BP && fread(BC, 1, sizeof BC, h) == sizeof BC; fclose(h); return !ok;
+#elif defined CNROM
+  int ok = fread(b, 1, 16, h) == 16 && b[4] == 2 && b[6] >> 4 == 3 && b[5] == 4 && fread(PRG, 1, 0x8000, h) == 0x8000 && fread(CHRS, 1, 0x8000, h) == 0x8000;
+#else
   int ok = fread(b, 1, 16, h) == 16 && b[4] == 2 && b[5] == 1 && fread(PRG, 1, 0x8000, h) == 0x8000 && fread(CHR, 1, 0x2000, h) == 0x2000;
+#endif
   fclose(h); return !ok;
 }
 #define LINE 341
 #define D_CLR (20 * LINE)          // 預繪線: 清除旗標 (vblank 開始 = 241 線)
 #define D_VIS (21 * LINE)          // 可見線 0
-static inline u8 ppu_rd(NES *n, u16 a) { a &= 0x3fff; if (a < 0x2000) return CHR[a]; if (a < 0x3f00) return n->nt[a & 0x7ff]; a &= 31; if ((a & 19) == 16) a &= 15; return n->pal[a]; }
-static inline void ppu_wr(NES *n, u16 a, u8 d) { a &= 0x3fff; if (a < 0x2000) return; if (a < 0x3f00) { n->nt[a & 0x7ff] = d; return; } a &= 31; if ((a & 19) == 16) a &= 15; n->pal[a] = d & 63; }
+static inline u8 ppu_rd(NES *n, u16 a) { a &= 0x3fff; if (a < 0x2000) return CHR[a]; if (a < 0x3f00) return n->nt[NTA(n, a)]; a &= 31; if ((a & 19) == 16) a &= 15; return n->pal[a]; }
+static inline void ppu_wr(NES *n, u16 a, u8 d) { a &= 0x3fff; if (a < 0x2000) return; if (a < 0x3f00) { n->nt[NTA(n, a)] = d; return; } a &= 31; if ((a & 19) == 16) a &= 15; n->pal[a] = d & 63; }
 static void find_hit(NES *n, int L0) {      // 可見畫面開始時算出 sprite 0 命中點 (此時捲軸為 v)
   n->hit = -1; if ((n->mask & 0x18) != 0x18) return;
   int sy = n->oam[0] + 1, sx = n->oam[3], at = n->oam[2]; u16 sp = ((n->ctrl & 8) ? 0x1000 : 0) + n->oam[1] * 16, bg = (n->ctrl & 0x10) ? 0x1000 : 0;
@@ -60,11 +91,20 @@ static void lines(NES *n, int to) { if (to > 240) to = 240; u16 h = ((n->t >> 10
 static u8 rd(NES *n, u16 a) {
   u8 d = n->bus;
   if (a < 0x2000) d = n->ram[a & 0x7ff];
-  else if (a >= 0x8000) d = PRG[a - 0x8000];
+  else if (a >= 0x8000) d = PRG_(n, a);
+#ifdef MULTI
+  else if (a >= 0x5800 && a < 0x6000) d = (d & 0xf0) | n->keep[a & 3];
+#endif
   else if (a < 0x4000) switch (a & 7) {
-    case 2: d = n->vbl << 7 | n->sp0 << 6 | (d & 31); n->vbl = 0; n->w = 0; break;
+#ifdef CNROM                // 這款遊戲開著中斷輪詢 $2002: 旗標在這道指令途中亮起時也要讀得到，貼著亮起的那幾點讀會壓掉中斷
+    case 2: if (n->dot >= n->flen - 1 && !n->seen) { int k = n->dot - n->flen; n->seen = 1; n->mute = k < 2; n->vbl = k >= 0; }
+      d = n->vbl << 7
+#else
+    case 2: d = n->vbl << 7
+#endif
+        | n->sp0 << 6 | (d & 31); n->vbl = 0; n->w = 0; break;
     case 4: d = n->oam[n->oama]; break;
-    case 7: { u16 v = n->v & 0x3fff; if (v >= 0x3f00) { d = ppu_rd(n, v); n->rbuf = n->nt[v & 0x7ff]; } else { d = n->rbuf; n->rbuf = ppu_rd(n, v); } n->v += (n->ctrl & 4) ? 32 : 1; } }
+    case 7: { u16 v = n->v & 0x3fff; if (v >= 0x3f00) { d = ppu_rd(n, v); n->rbuf = n->nt[NTA(n, v)]; } else { d = n->rbuf; n->rbuf = ppu_rd(n, v); } n->v += (n->ctrl & 4) ? 32 : 1; } }
   else if (a == 0x4016 || a == 0x4017) { int i = a & 1; if (n->strobe) n->sh[i] = n->pad[i]; d = 0x40 | (n->sh[i] >> 7); n->sh[i] = n->sh[i] << 1 | 1; }   // pad 位元序: A B Sel St U D L R
   return n->bus = d; }
 static void wr(NES *n, u16 a, u8 d) {
@@ -76,6 +116,11 @@ static void wr(NES *n, u16 a, u8 d) {
     case 5: if (!n->w) { n->t = (n->t & ~31) | d >> 3; n->fx = d & 7; } else n->t = (n->t & ~0x73e0) | (d & 7) << 12 | (d & 0xf8) << 2; n->w ^= 1; break;
     case 6: if (!n->w) n->t = (n->t & 0xff) | (d & 63) << 8; else { n->t = (n->t & 0xff00) | d; n->v = n->t; } n->w ^= 1; break;
     case 7: ppu_wr(n, n->v, d); n->v += (n->ctrl & 4) ? 32 : 1; } return; }
+#ifdef MULTI
+  if (a >= 0x8000) { multi(n, a); return; } if (a >= 0x5800 && a < 0x6000) { n->keep[a & 3] = d & 15; return; }
+#elif defined CNROM
+  if (a >= 0x8000) { n->bank = PRG[0] == 0x8d && PRG[1] == 0x4f ? a & 3 : d & PRG[a - 0x8000] & 3; return; }   // games on the 110-in-1 begin with STA $984F; there the address chooses the pictures, not the value
+#endif
   if (a == 0x4014) { for (int i = 0; i < 256; i++) n->oam[(u8)(n->oama + i)] = rd(n, d << 8 | i); int c = 513 + (n->cyc & 1); n->cyc += c; n->dot += 3 * c; }
   if (a == 0x4016) { if (n->strobe && !(d & 1)) { if (h_latch) h_latch(n); n->sh[0] = n->pad[0]; n->sh[1] = n->pad[1]; n->polls++; } n->strobe = d & 1; } }
 static const u8 CY[256] = {
@@ -91,6 +136,9 @@ static inline void nz_(NES *n, u8 v) { n->p = (n->p & 0x7d) | (v & 0x80) | (v ? 
 static inline void adc(NES *n, u8 m) { int r = n->a + m + (n->p & 1); n->p = (n->p & ~0x41) | (r > 255) | ((~(n->a ^ m) & (n->a ^ r) & 0x80) >> 1); n->a = r; NZ(n->a); }
 static inline void cmp(NES *n, u8 r, u8 m) { SETC(r >= m); NZ(r - m); }
 static void step(NES *n) {
+#ifdef CNROM
+  if (n->nmi == 2) n->nmi = 1; else
+#endif
   if (n->nmi) { n->nmi = 0; cur_pc = 0xfffa; PUSH(n->pc >> 8); PUSH(n->pc); PUSH((n->p & ~0x10) | 0x20); n->p |= 4; n->pc = rd(n, 0xfffa) | rd(n, 0xfffb) << 8; n->cyc += 7; n->dot += 21; }
   u16 pc = cur_pc = n->pc; u8 op = rd(n, pc); if (h_exec) h_exec(n, pc, op);
   int c = CY[op], lo = op & 0x1f; u16 a = 0; u8 rmwpen = 0; n->pc = pc + 1;
@@ -157,17 +205,31 @@ static void step(NES *n) {
   n->cyc += c; n->dot += 3 * c; }
 static void run_to_vbl(NES *n) {
   while (!events(n)) {
+#ifndef CNROM               // only Super Mario Bros. waits there
     if (n->pc == 0x8057 && !n->nmi && !h_exec) { int k = (next_ev(n) - n->dot + 8) / 9; if (k > 1) { n->cyc += 3 * (k - 1); n->dot += 9 * (k - 1); n->bus = 0x80; continue; } }   // JMP 自己: 直接跳到下個事件
+#endif
     if (n->jam) { n->dot = n->flen; continue; }
     step(n); } }
-static void begin_frame(NES *n) { n->dot -= n->flen; n->flen = 262 * LINE; n->odd ^= 1; n->ev = 0; n->hit = -1; n->late = 0; n->scy = 0; n->vbl = 1; if (n->ctrl & 0x80) n->nmi = 1; n->frame++; n->polls = 0; }
-static void nes_reset(NES *n) { n->pc = PRG[0x7ffc] | PRG[0x7ffd] << 8; n->s -= 3; n->p |= 4; n->ctrl = n->mask = n->w = n->nmi = n->jam = 0; n->t = 0; n->fx = 0; n->odd = 0; }
+static void begin_frame(NES *n) { n->dot -= n->flen; n->flen = 262 * LINE; n->odd ^= 1; n->ev = 0; n->hit = -1; n->late = 0; n->scy = 0;
+#ifdef CNROM
+  n->vbl = !n->seen; if ((n->ctrl & 0x80) && !n->mute) n->nmi = n->dot < 3 ? 2 : 1;   // 最後一個時脈才亮: 中斷晚一道指令
+  n->seen = n->mute = 0;
+#else
+  n->vbl = 1; if (n->ctrl & 0x80) n->nmi = 1;
+#endif
+  n->frame++; n->polls = 0; }
+static void nes_reset(NES *n) { n->pc = PRG_(n, 0xfffc) | PRG_(n, 0xfffd) << 8; n->s -= 3; n->p |= 4; n->ctrl = n->mask = n->w = n->nmi = n->jam = 0; n->t = 0; n->fx = 0; n->odd = 0; }
 static void nes_power(NES *n) { memset(n, 0, sizeof *n); n->p = 0x24; n->flen = 262 * LINE; n->ev = 1; n->hit = -1; n->dot = D_VIS; nes_reset(n); run_to_vbl(n); }
 static void nes_frame(NES *n, u8 p1, u8 p2) { begin_frame(n); n->pad[0] = p1; n->pad[1] = p2; run_to_vbl(n); lines(n, 240); }
 // 畫面: 256x240 調色盤索引
 static void render(const NES *n, u8 *o) {
   static __thread u8 bc[256 * 240]; u16 bg = (n->ctrl & 0x10) ? 0x1000 : 0, sp = (n->ctrl & 8) ? 0x1000 : 0; int sx = ((n->t >> 10 & 1) << 8) + ((n->t & 31) << 3) + n->fx;
   for (int y = 0; y < 240; y++) for (int x = 0; x < 256; x++) {
+#ifdef CNROM                // 也會上下捲動: 開始的那一線在 t 的第 5-9 位 (列) 和 12-14 位 (細部)
+    { int k = 0, q = 0; if (n->mask & 8) { int r = n->t >> 5 & 31, l = r * 8 + (n->t >> 12 & 7) + y, wx = (sx + x) & 511, tx = (wx & 255) >> 3, b = (wx >> 8) * 0x400; if (r < 30) l %= 240; else l = l < 256 ? l : (l - 256) % 240;
+      u16 c = bg + n->nt[NTA(n, b + (l >> 3) * 32 + tx)] * 16 + (l & 7); int s = 7 - (wx & 7); k = (CHR[c] >> s & 1) | (CHR[c + 8] >> s & 1) << 1; q = n->nt[NTA(n, b + 0x3c0 + (l >> 5) * 8 + (tx >> 2))] >> ((l >> 4 & 1) * 4 + (tx >> 1 & 1) * 2) & 3; }
+      bc[y * 256 + x] = k; o[y * 256 + x] = n->pal[k ? q * 4 + k : 0]; continue; }
+#endif
     int k = 0, q = 0, yy = y, L = n->late; if ((n->mask & 8) && y >= L) { int y = yy - L, wx = (n->sc[yy] + x) & 511, tx = (wx & 255) >> 3, b = (wx >> 8) * 0x400; u16 c = bg + n->nt[b + (y >> 3) * 32 + tx] * 16 + (y & 7); int s = 7 - (wx & 7);
       k = (CHR[c] >> s & 1) | (CHR[c + 8] >> s & 1) << 1; q = n->nt[b + 0x3c0 + (y >> 5) * 8 + (tx >> 2)] >> ((y >> 4 & 1) * 4 + (tx >> 1 & 1) * 2) & 3; }
     bc[y * 256 + x] = k; o[y * 256 + x] = n->pal[k ? q * 4 + k : 0]; }

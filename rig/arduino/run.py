@@ -5,6 +5,7 @@ reading number modulo 21 at which the list begins. Lines on standard input (or -
   tap Start            one press of 6 readings        hold Right+B 300     held for 300 readings
   run 7                begin the list at the next reading with number % 21 == 7
   boot                 wait until a game starts (one reading, about 50 ms without any, then one in every picture) and give entry 0 to the game's very first reading. Use it before Start in a menu
+  send 5AA5...         bytes for the program in dump/scan.py, two for every reading (pad 1, pad 2)
   quit
   run.py LIST.pads [--commands FILE] [--udp 8766]"""
 import argparse, json, os, struct, sys, time
@@ -44,6 +45,7 @@ def main():
                     plan[k + n] = None_; say(l, "at reading", k)
                 elif w[0] == "wait": plan[k + int(w[1])] = None_
                 elif w[0] == "stop": plan.clear(); say("stopped")
+                elif w[0] == "send": q = bytes.fromhex(w[1]); plan.update({k + i: bytes([q[2 * i], 0, q[2 * i + 1], 0]) for i in range(len(q) // 2)}); plan[k + len(q) // 2] = None_; say("send", len(q), "bytes at reading", k)
                 elif w[0] == "boot": p.boot = []; say("waiting for a game to start")
                 elif w[0] == "run":
                     k += (int(w[1]) - k) % 21; p.begin_at = k; say("run", w[1], "begins at reading", k, "of", len(L)); plan.update({k + i: e for i, e in enumerate(L)})
