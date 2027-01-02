@@ -1,0 +1,22 @@
+組,零件,要用幾個,買多少,約多少錢 NT$,哪裡看到的,備註
+A 先買,ESP32 開發板 NodeMCU-32S（ESP-32S、38 腳）,1,1,250,https://jin-hua.com.tw/page/product/show.aspx?num=36957,一定要原版 ESP32，寫 S3、C3 的不行。網頁沒寫排針有沒有焊好，買之前一定要問
+A 先買,防倒灌晶片 74HC4050（直插 DIP-16）,1,2,30,https://www.momoshop.com.tw/TP/TP0007266/goodsDetail/TP00072660001886,祥昌電子，一顆 15 元，選 74HC4050。門市：台北市新生南路一段 6 號 B1、B2，02-2395-5707，去之前先問現貨
+A 先買,I2C 1602 小螢幕（5 V）,1,0,0,已經有了,
+A 先買,電阻 10 kΩ 1/4 W,8,10 顆一包,10,今華電子,原本那顆另外算。價格看的是同系列別的阻值
+A 先買,電阻 1 kΩ 1/4 W,3,10 顆一包,10,今華電子,原本那 5 顆另外算。價格同上
+A 先買,電阻 20 kΩ 1/4 W,1,10 顆一包,10,今華電子,價格同上
+A 先買,二極體 1N4148,3,10 顆一包,10,https://jin-hua.com.tw/page/product/show.aspx?num=35774,
+A 先買,電解電容 100 µF 50 V,1,10 顆一包,20,今華電子,10 V 以上都可以
+A 先買,USB 轉 TTL 轉接器 CP2102,1,1,150,https://jin-hua.com.tw/page/product/show.aspx?num=16861,給電腦用。要 CP2102：訊號是 3.3 V。CH340 的有些是 5 V，不要買。問排針有沒有焊好。插頭是 USB-A，Mac 只有 Type-C 孔就要轉接頭
+A 先買,杜邦線 公對公 20 cm,13,20 條,20,https://jin-hua.com.tw/page/product/show.aspx?num=28981,用兩塊麵包板時再多用 3 條
+A 先買,杜邦線 公對母 20 cm,19,40 條,40,https://jin-hua.com.tw/page/product/show.aspx?num=28984,一包 20 條，買兩包
+A 先買,麵包板 830 孔,1,1,70,https://jin-hua.com.tw/page/product/show.aspx?num=30068,第二塊。一塊放得下，想分開接才需要
+B 插線手把,Raspberry Pi Pico（RP2040，排針已焊好，附線）,1,1,300,https://www.tenlong.com.tw/products/10210100916,查的時候庫存不到 3 片。附的 micro USB 線可以拿來放程式
+B 插線手把,micro USB 公 轉 USB-A 母（OTG）,1,1,60,https://jin-hua.com.tw/page/product/show.aspx?num=2813,
+B 插線手把,USB 集線器，附 5 V 2 A 變壓器,1,1,699,https://24h.pchome.com.tw/prod/DCADHX-A9007AE47,一定要自己有變壓器的
+B 插線手把,蕭特基二極體 1N5819,1,5 顆一包,20,https://jin-hua.com.tw/page/product/show.aspx?num=13111,
+B 插線手把,USB-A 轉 Type-C 傳輸線,2,2,300,估的，沒有查,要能傳資料，只能充電的不行
+工具,斜口鉗,1,1,130,今華電子 PW-502,剪電阻和二極體的腳
+工具,鑷子,1,1,85,https://jin-hua.com.tw/page/product/show.aspx?num=29578,插小零件
+工具,小十字起子,1,1,50,估的，沒有查,轉螢幕背面的對比旋鈕
+供電,USB 充電器 5 V、1 A 以上,1,1,299,今華電子 Panasonic 18 W,給 Uno 用。有手機充電器就不用買
