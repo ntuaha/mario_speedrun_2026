@@ -30,8 +30,8 @@ for n in root.iter("net"):
     k = P.NETINFO_ITEM(b, n.get("name")); b.Add(k); net[n.get("name")] = k
     for p in n.iter("node"): pad[p.get("ref"), p.get("pin")] = n.get("name")
 #        place   x      y      turn
-PLACE = {"A1": (0, 0, 0), "J1": (58.9, 21, 90), "J2": (58.9, 44, 90), "R1": (49, 20.66, 90), "R2": (44, 20.66, 90), "R3": (39, 20.66, 90), "R4": (34, 20.66, 90), "R5": (29, 20.66, 90), "R6": (49, 26, 180)}
-SILK = {"J1": ("1P", 63, 6.1), "J2": ("2P", 63.5, 28.9)}; fps = {}
+PLACE = {"A1": (0, 0, 0), "J1": (58, 14, 0), "J2": (58, 34, 0), "R1": (49, 20.66, 90), "R2": (44, 20.66, 90), "R3": (39, 20.66, 90), "R4": (34, 20.66, 90), "R5": (29, 20.66, 90), "R6": (49, 27, 180)}
+SILK = {"J1": ("1P", 63, 10.3), "J2": ("2P", 63, 30.3)}; fps = {}
 def text(t, x, y, z=1.0, a=0, just=0, layer=P.F_SilkS, bold=False):
     k = P.PCB_TEXT(b); k.SetText(t); k.SetPosition(V(x, y)); k.SetTextSize(P.VECTOR2I(mm(z), mm(z))); k.SetTextThickness(mm(z * (0.2 if bold else 0.15))); k.SetTextAngleDegrees(a); k.SetLayer(layer)
     k.SetHorizJustify((P.GR_TEXT_H_ALIGN_CENTER, P.GR_TEXT_H_ALIGN_LEFT, P.GR_TEXT_H_ALIGN_RIGHT)[just]); k.SetMirrored(layer == P.B_SilkS); b.Add(k)
@@ -48,15 +48,15 @@ for c in root.iter("comp"):
         for k, (dx, dy) in ((r, (-2.25, 2.6)), (v, (-2.25, -1.6))) if a == 90 else ((r, (-3.1, 2.2)), (v, (1.4, 2.2))): cx, cy = (x, y - 5.08) if a == 90 else (x - 5.08, y); k.SetPosition(V(cx + dx, cy + dy)); k.SetTextAngleDegrees(90 if a == 90 else 0); k.SetTextSize(P.VECTOR2I(mm(1), mm(1))); k.SetTextThickness(mm(0.15))
     else: r.SetLayer(P.F_Fab if ref[0] == "J" else P.B_Fab); v.SetLayer(P.F_Fab if ref[0] == "J" else P.B_Fab)
 
-def track(name, *pts, w=0.4):
-    for a, z in zip(pts, pts[1:]): t = P.PCB_TRACK(b); t.SetStart(V(*a)); t.SetEnd(V(*z)); t.SetWidth(mm(w)); t.SetLayer(P.F_Cu); t.SetNet(net[name]); b.Add(t)
+def track(name, *pts, w=0.4, layer=P.F_Cu):
+    for a, z in zip(pts, pts[1:]): t = P.PCB_TRACK(b); t.SetStart(V(*a)); t.SetEnd(V(*z)); t.SetWidth(mm(w)); t.SetLayer(layer); t.SetNet(net[name]); b.Add(t)
 def down(name, pin, rx, lv): x = HOLES[pin][0]; track(name, (x, TOP), (x, lv - .8), (x - .8, lv), (rx + .8, lv), (rx, lv + .8), (rx, 10.5))    # Uno pin -> resistor
 N = {k.split("/")[-1]: k for k in net}                             # KiCad puts "/" in front of label names
 for name, pin, rx, lv in (("Uno_D8", "23", 29, 5), ("Uno_D7", "22", 34, 5.9), ("Uno_D6", "21", 39, 6.8), ("Uno_D3", "18", 44, 7.7), ("Uno_D2", "17", 49, 8.6)): down(N[name], pin, rx, lv)
-JX = 58.9
-track(N["1P_Latch"], (49, 20.66), (51.16, 18.5), (JX, 18.5)); track(N["1P_Latch"], (49, 20.66), (49, 26))
-track(N["1P_Clock"], (44, 20.66), (46, 18.66), (46, 17), (47, 16), (JX, 16)); track(N["1P_Data"], (39, 20.66), (41, 18.66), (41, 14.5), (42, 13.5), (JX, 13.5))
-track(N["2P_Data"], (34, 20.66), (34, 35.5), (35, 36.5), (JX, 36.5)); track(N["2P_Clock"], (29, 20.66), (29, 38), (30, 39), (JX, 39))
+JX = 58
+track(N["1P_Latch"], (49, 20.66), (53.12, 16.54), (JX, 16.54)); track(N["1P_Latch"], (49, 20.66), (49, 27), layer=P.B_Cu)
+track(N["1P_Clock"], (44, 20.66), (46, 22.66), (50.5, 22.66), (54.08, 19.08), (JX, 19.08)); track(N["1P_Data"], (39, 20.66), (42, 23.66), (53.5, 23.66), (55.54, 21.62), (JX, 21.62))
+track(N["2P_Data"], (34, 20.66), (34, 40.62), (35, 41.62), (JX, 41.62), layer=P.B_Cu); track(N["2P_Clock"], (29, 20.66), (29, 38.08), (30, 39.08), (JX, 39.08))
 for p in ("6", "7"): track("GND", HOLES[p], (HOLES[p][0], 48.8), w=0.8)
 for layer in (P.F_Cu, P.B_Cu):                                     # ground on both sides
     z = P.ZONE(b); z.SetLayer(layer); z.SetNet(net["GND"]); q = z.Outline(); q.NewOutline()
@@ -71,16 +71,16 @@ r = 2; k = r * (1 - 2 ** -.5)
 edge("line", (L + r, 0), (R - r, 0)); edge("arc", (R - r, 0), (R - k, k), (R, r)); edge("line", (R, r), (R, B - r)); edge("arc", (R, B - r), (R - k, B - k), (R - r, B)); edge("line", (R - r, B), (L + r, B)); edge("arc", (L + r, B), (L + k, B - k), (L, B - r)); edge("line", (L, B - r), (L, r)); edge("arc", (L, r), (L + k, k), (L + r, 0))
 
 for ref, (t, x, y) in SILK.items(): text(t, x, y, 2.2, bold=True)
-for y0, names in ((21, ("GND", "LATCH", "CLOCK", "DATA", "+5V n/c")), (44, ("GND", "LATCH n/c", "CLOCK", "DATA", "+5V n/c"))):
-    for i, t in enumerate(names): text(t, 56.4, y0 - 2.5 * i, 0.95, just=2)
+for y0, names in ((14, ("GND", "LATCH", "CLOCK", "DATA", "+5V key")), (34, ("GND", "LATCH n/c", "CLOCK", "DATA", "+5V key"))):
+    for i, t in enumerate(names): text(t, 55.7, y0 + 2.54 * i, 0.95, just=2)
 for pin, t in (("17", "D2"), ("18", "D3"), ("21", "D6"), ("22", "D7"), ("23", "D8")): text(t, HOLES[pin][0], 0.95, 0.8)
 text("GND", 41.91, 48.1, 0.9)
-text("console +5V (pin 5):", 37.5, 30.6, 1.1, just=1, bold=True); text("DO NOT CONNECT", 37.5, 32.5, 1.1, just=1, bold=True)
+text("console +5V (pin 5):", 36.5, 31.3, 1.1, just=1, bold=True); text("DO NOT CONNECT", 36.5, 33.1, 1.1, just=1, bold=True)
 text("PAD SHIELD", 17.5, 24.5, 1.25, just=1, bold=True); text("rev 1", 17.5, 26.8, 1, just=1); text("for Uno R3", 17.5, 28.6, 1, just=1); text("< USB side", 17.5, 9.5, 1, just=1)
 text("Keep the Uno powered", 17.5, 42.3, 1.1, just=1, bold=True); text("while the console is on.", 17.5, 44.2, 1.1, just=1, bold=True)
-text("n/c = joins nothing on this board", 17.5, 46.1, 0.9, just=1)
-for i, row in enumerate((("PAD SHIELD rev 1, Arduino Uno R3",), ("Header pin", "15-pin", "7-pin SFC"), ("1 GND", "1", "7"), ("2 Latch (1P)", "12", "3"), ("3 Clock", "9", "2"), ("4 Data", "8", "4"), ("5 +5V n/c", "15", "1"), ("SFC: not tested yet",))):
-    for x, t in zip((57, 41, 32), row): text(t, x, 28.8 + 2.2 * i, 1.1, just=1, layer=P.B_SilkS, bold=i == 0)
+text("key: cut this pin off.  n/c: joins nothing", 17.5, 46.1, 0.9, just=1)
+for i, row in enumerate((("PAD SHIELD rev 1, Arduino Uno R3",), ("Header pin", "15-pin", "7-pin SFC"), ("1 GND", "1", "7"), ("2 Latch (1P)", "12", "3"), ("3 Clock", "9", "2"), ("4 Data", "8", "4"), ("5 key, no pin", "15", "1"), ("SFC: not tested yet",))):
+    for x, t in zip((55.5, 40, 31), row): text(t, x, 28.92 + 2.54 * i, 1.1, just=1, layer=P.B_SilkS, bold=i == 0)
 b.BuildConnectivity(); P.ZONE_FILLER(b).Fill(b.Zones())
 tb = b.GetTitleBlock(); tb.SetTitle("Famicom pad shield for Arduino Uno R3"); tb.SetRevision("1"); tb.SetDate("2027-01-02"); tb.SetComment(0, "Not built yet"); b.SetTitleBlock(tb)
 pro = open(f"{HERE}/pad_shield.kicad_pro").read(); P.SaveBoard(BRD, b); open(f"{HERE}/pad_shield.kicad_pro", "w").write(pro); print("board written")

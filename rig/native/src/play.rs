@@ -8,15 +8,17 @@ pub static SWAP: AtomicBool = AtomicBool::new(false); // the wires of 1P and 2P 
 pub static AGAIN: AtomicBool = AtomicBool::new(false);
 pub static REAL: AtomicBool = AtomicBool::new(false); // --pad: the keys go to the real console
 static OUT: Mutex<Option<std::process::ChildStdin>> = Mutex::new(None);
+/// Down now, on the keyboard or on a game pad.
+fn down() -> u32 { HELD.load(Relaxed) | crate::gamepad::DOWN.load(Relaxed) }
 /// Hand the keys that are down to keys.py.
-fn tell() { if let Some(o) = &mut *OUT.lock().unwrap() { let k = HELD.load(Relaxed); let _ = writeln!(o, "{:x} {:x}", k >> 8, k & 255); } }
+pub fn tell() { if let Some(o) = &mut *OUT.lock().unwrap() { let k = down(); let _ = writeln!(o, "{:x} {:x}", k >> 8, k & 255); } }
 /// Start keys.py. It lets every button go when this program ends, however it ends, because its input closes.
 pub fn real(port: u16) {
     REAL.store(true, Relaxed); let f = concat!(env!("CARGO_MANIFEST_DIR"), "/../arduino/keys.py");
     let mut c = Command::new("python3").args([f, "--udp", &port.to_string()]).stdin(Stdio::piped()).spawn().unwrap_or_else(|e| crate::fail(&format!("python3 {f}: {e}"))); *OUT.lock().unwrap() = c.stdin.take();
     std::thread::spawn(move || loop { tell(); std::thread::sleep(std::time::Duration::from_millis(100)) });
 }
-pub fn let_go() { HELD.store(0, Relaxed); tell(); }
+pub fn let_go() { HELD.store(0, Relaxed); crate::gamepad::DOWN.store(0, Relaxed); tell(); }
 /// Places on the keyboard, not letters, so a Chinese input method does not matter. (key code, player, button)
 const KEYS: [(u16, u8, u8); 16] = [(126, 0, 8), (125, 0, 4), (123, 0, 2), (124, 0, 1), (6, 0, 64), (7, 0, 128), (49, 0, 32), (36, 0, 16), (13, 1, 8), (1, 1, 4), (0, 1, 2), (2, 1, 1), (3, 1, 64), (5, 1, 128), (15, 1, 32), (17, 1, 16)];
 const DIGITS: [u16; 7] = [18, 19, 20, 21, 23, 22, 26]; // 1 … 7
@@ -53,7 +55,7 @@ impl Play {
     /// One game frame. far: buttons that arrived on the UDP port.
     pub fn frame(&mut self, far: [u8; 2], img: &mut [u8], ram: &mut [u8], before: &mut [u8]) {
         if AGAIN.swap(false, Relaxed) { self.console = Console::new(); self.done.clear(); self.n = 0; }
-        let k = HELD.load(Relaxed); let mut h = [(k >> 8) as u8 | far[0], k as u8 | far[1]];
+        let k = down(); let mut h = [(k >> 8) as u8 | far[0], k as u8 | far[1]];
         if let Some(s) = &self.script { if self.n < s.total { let p = s.runs[s.find(self.n as f64).0].pads; h = [h[0] | p[0], h[1] | p[1]]; } }
         self.line = Line::new(WIRES.load(Relaxed), SWAP.load(Relaxed), h); before.copy_from_slice(self.console.ram()); self.console.frame(self.line.got[0], self.line.got[1]); self.console.render(img); ram.copy_from_slice(self.console.ram()); self.n += 1;
         if let Some(s) = &self.script { self.list = Some((s.clone(), self.n as f64)); return; }
@@ -94,9 +96,9 @@ impl Sheet {
     }
     /// The keys, where the comparison with the console normally is.
     pub fn keyboard(&self, x: f64, y: f64) {
-        let st = self.looks(); self.put(x, y, "鍵盤怎麼按", &st.head); self.put(x + 76., y + 26., "1P", &st.text); self.put(x + 190., y + 26., "2P", &st.text);
-        for (i, (a, b, c)) in [("方向", "↑ ↓ ← →", "W S A D"), ("A（跳）", "X", "G"), ("B（跑）", "Z", "F"), ("Select", "空白鍵", "R"), ("Start", "Return", "T")].iter().enumerate() { let y = y + 46. + i as f64 * 19.; self.put(x, y, a, &st.dim); self.put(x + 76., y, b, &st.text); self.put(x + 190., y, c, &st.text); }
-        if REAL.load(Relaxed) { for (i, (a, b)) in [("選單", "空白鍵換頁，Return 進遊戲"), ("Cmd+M", "靜音／恢復"), ("Cmd+S", "截圖（有加 --record 時）"), ("Cmd+Q", "結束，並放開所有按鍵")].iter().enumerate() { let y = y + 152. + i as f64 * 19.; self.put(x, y, a, &st.text); self.put(x + 76., y, b, &st.dim); } return; }
+        let st = self.looks(); self.put(x, y, "怎麼按", &st.head); self.put(x + 76., y + 26., "1P", &st.text); self.put(x + 148., y + 26., "2P", &st.text); self.put(x + 212., y + 26., "PS5 手把", &st.text);
+        for (i, (a, b, c, d)) in [("方向", "↑ ↓ ← →", "W S A D", "十字鍵、左搖桿"), ("A（跳）", "X", "G", "✕ 或 ○"), ("B（跑）", "Z", "F", "□ 或 △"), ("Select", "空白鍵", "R", "Create"), ("Start", "Return", "T", "Options")].iter().enumerate() { let y = y + 46. + i as f64 * 19.; self.put(x, y, a, &st.dim); self.put(x + 76., y, b, &st.text); self.put(x + 148., y, c, &st.text); self.put(x + 212., y, d, &st.text); }
+        if REAL.load(Relaxed) { for (i, (a, b)) in [("選單", "Select 換頁，Start 進遊戲"), ("Cmd+M", "靜音／恢復"), ("Cmd+S", "截圖（有加 --record 時）"), ("Cmd+Q", "結束，並放開所有按鍵")].iter().enumerate() { let y = y + 152. + i as f64 * 19.; self.put(x, y, a, &st.text); self.put(x + 76., y, b, &st.dim); } return; }
         for (i, (a, b)) in [("1 – 6", "拔掉／插回第 ①–⑥ 條線"), ("7", "把 1P、2P 對調（插反）"), ("0", "重新開機"), ("Cmd+Q", "結束")].iter().enumerate() { let y = y + 152. + i as f64 * 19.; self.put(x, y, a, &st.text); self.put(x + 76., y, b, &st.dim); }
     }
 }

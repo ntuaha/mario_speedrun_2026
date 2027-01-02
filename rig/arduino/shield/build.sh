@@ -1,7 +1,7 @@
 #!/bin/bash
 # Checks the shield and writes everything a board maker needs. Needs KiCad 10.
 #   ./build.sh            check and export the files as they are
-#   ./build.sh --pictures draw top.png, bottom.png, view.png too
+#   ./build.sh --pictures draw top.png, bottom.png, view.png too (slow)
 #   ./build.sh --redraw   first write schematic and board again from draw_sch.py and draw_pcb.py (loses changes made in KiCad)
 set -euo pipefail; cd "$(dirname "$0")"; mkdir -p report gerber
 KPY=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3; N=pad_shield
@@ -21,6 +21,9 @@ kicad-cli pcb export drill --format excellon -o gerber/ $N.kicad_pcb >/dev/null 
 kicad-cli sch export pdf -o $N.pdf $N.kicad_sch >/dev/null & I=$!
 wait $G; wait $H; wait $I; python3 check_netlist.py --holes
 rm -f $N-gerber.zip; (cd gerber && zip -qX ../$N-gerber.zip *); echo "exported: gerber/, $N-gerber.zip, $N.pdf"
+python3 check_picture.py . "第一版的檢查結果"
+"$KPY" layout_picture.py $N.kicad_pcb 2>&1 | grep -v traits || true      # red: top copper, blue: bottom copper
+sips -s format png --resampleWidth 2400 $N.pdf --out schematic.png >/dev/null
 rm -f $N.kicad_prl
 if [[ " $* " = *" --pictures "* ]]; then                            # slow: one after the other
   kicad-cli pcb render --quality basic --background opaque --width 1400 --height 1330 --side top -o top.png $N.kicad_pcb >/dev/null
@@ -28,3 +31,4 @@ if [[ " $* " = *" --pictures "* ]]; then                            # slow: one 
   kicad-cli pcb render --quality basic --background opaque --perspective --width 1600 --height 1200 --zoom 0.72 --rotate "-45,0,30" -o view.png $N.kicad_pcb >/dev/null
   echo "pictures: top.png, bottom.png, view.png"
 fi
+rm -f $N.kicad_prl
