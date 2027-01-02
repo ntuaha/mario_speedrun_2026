@@ -1,0 +1,10 @@
+{
+  "about": "What version 2 adds to ../pins.json: the ESP32 board and its lights. Read by draw_sch.py, check_netlist.py and test_esp32.py (which compares it with the program). Numbers are ESP32 GPIO numbers.",
+  "lights": {
+    "1P": {"A": 14, "B": 27, "Select": 25, "Start": 26, "Up": 32, "Down": 33, "Left": 12, "Right": 13},
+    "2P": {"A": 16, "B": 4, "Select": 18, "Start": 5, "Up": 23, "Down": 22, "Left": 21, "Right": 19}
+  },
+  "ready": 2,
+  "to_uno": 17,
+  "from_uno": 35
+}

@@ -4,9 +4,11 @@
 //! --original: an unchanged game cartridge, without our cartridge's tiny difference (see cartridge_quirk in common.py)
 //! mario-view --play [--script FILE] [--wires 1234]: no capture card. Keyboard -> drawing of the six wires -> emulator. --wires: only these are plugged in at the start; a 7 among them = 1P and 2P in each other's port. --shot-at N: take the --shot picture at picture N (300)
 //! mario-view --pad: play the real console with the keyboard: keys -> rig/arduino/keys.py -> Uno -> console. Any cartridge; the emulator only follows when the title demo of the --rom game is on screen.
+//! With --play and --pad, game pads that macOS knows (PS5 DualSense and others) work beside the keyboard: see gamepad.rs.
 //! --record DIR: film of the window with the console's sound, list of keys with times, pictures with Cmd+S (record.rs). Not with --play.
 //! mario-view --stdin : read 1920x1080 brightness pictures from standard input and print the matches (test without a camera)
 mod core;
+mod gamepad;
 mod play;
 mod record;
 mod script;

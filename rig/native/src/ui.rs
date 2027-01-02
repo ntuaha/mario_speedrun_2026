@@ -84,12 +84,12 @@ impl Sheet {
         let told = pads.told(); let get = |k: &str| told.as_ref().and_then(|v| v.iter().find(|x| x.0 == k)).map_or("—".to_string(), |x| x.1.clone()); let state = get("state"); let go = state == "ready";
         // names above the pictures
         let w = self.put(16., 12., if play { "模擬接線" } else { "實機" }, &self.head); self.put(24. + w, 15., &if play { "照韌體的規則畫的，不是從實機量到的訊號".into() } else if f.seen { format!("擷取卡 {}　1920 × 1080　第 {} 張", f.device, f.k) } else { "等待擷取卡…".into() }, &self.dim);
-        let x = RIGHT as f64 + 16.; let w = self.put(x, 12., "模擬器", &self.head); self.put(x + 8. + w, 15., &match f.at { _ if play => "按鍵要經過左邊的線，才會進到遊戲".into(), None if f.pad => "用鍵盤玩實機時，模擬器先停著".into(), Some((_, n, of, _)) if live => format!("本專案自寫的 NROM 核心　示範第 {n} ／ {of} 幀"), _ => "目前畫面不在標題示範裡，或還在尋找".into() }, &self.dim);
+        let x = RIGHT as f64 + 16.; let w = self.put(x, 12., "模擬器", &self.head); self.put(x + 8. + w, 15., &match f.at { _ if play => "按鍵要經過左邊的線，才會進到遊戲".into(), None if f.pad => "玩實機時，模擬器先停著".into(), Some((_, n, of, _)) if live => format!("本專案自寫的 NROM 核心　示範第 {n} ／ {of} 幀"), _ => "目前畫面不在標題示範裡，或還在尋找".into() }, &self.dim);
         if let Some(r) = f.rec { self.right(624., 15., &format!("● 錄影 {}:{:02}", r as u32 / 60, r as u32 % 60), &self.warn); }
         let t0 = TOP as f64; let y0 = t0 + 10.; for x in [262., 586., 1030.] { self.shape(x, y0, 1., LOW as f64 - 20., 0., FAINT); }
         // controllers
         for (i, (px, py)) in PADS.iter().enumerate() {
-            let y = py - PIC.1 as f64; self.put(*px, y - 19., ["1P 手把", "2P 手把"][i], &self.head); if play { self.right(px + PAD.0, y - 17., "鍵盤", &self.good) } else if f.pad { if go { self.right(px + PAD.0, y - 17., "鍵盤", &self.good) } else { self.right(px + PAD.0, y - 17., "還不能按", &self.warn) } } else if pads.now().is_some() { self.right(px + PAD.0, y - 17., "已連接", &self.good) } else { self.right(px + PAD.0, y - 17., "未連接", &self.warn) }
+            let y = py - PIC.1 as f64; self.put(*px, y - 19., ["1P 手把", "2P 手把"][i], &self.head); let by = crate::gamepad::label(i); if play { self.right(px + PAD.0, y - 17., &by, &self.good) } else if f.pad { if go { self.right(px + PAD.0, y - 17., &by, &self.good) } else { self.right(px + PAD.0, y - 17., "還不能按", &self.warn) } } else if pads.now().is_some() { self.right(px + PAD.0, y - 17., "已連接", &self.good) } else { self.right(px + PAD.0, y - 17., "未連接", &self.warn) }
             self.shape(*px, y, PAD.0, PAD.1, 12., 0x3a3a40); self.shape(px + 1., y + 1., PAD.0 - 2., PAD.1 - 2., 11., 0x222226); self.shape(px + 34., y + 34.5, 19., 19., 0., 0x55555d);
             for (_, x, by, w, h, r) in BUTTONS { self.shape(px + x, y + by, w, h, r, 0x55555d); }
             for (x, by, t) in [(97., 37., "SELECT"), (136., 37., "START"), (174., 68., "B"), (210., 68., "A")] { self.mid(px + x, y + by, t, if by > 60. { &self.dim } else { &self.tiny }); }

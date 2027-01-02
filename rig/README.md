@@ -14,7 +14,7 @@ p rig/cartridge.py out/cap/demo1.mkv out/cart.nes       # 還原這張卡帶的�
 p rig/analyze.py out/cap/demo1.mkv --rom out/cart.nes   # 幀數落差
 (cd rig/native && cargo build --release)                # 原生視窗（Rust + Metal），第一次要先編譯
 rig/native/target/release/mario-view                    # 即時左右對照。按 Cmd+Q 結束
-rig/native/target/release/mario-view --pad              # 鍵盤經過 Uno 玩真機，見 arduino/README.md
+rig/native/target/release/mario-view --pad              # 鍵盤或 PS5 手把經過 Uno 玩真機，見 arduino/README.md
 rig/native/target/release/mario-view --play             # 不用主機：鍵盤經過模擬的接線玩，見 arduino/README.md
 p rig/live.py --file out/cap/demo1.mkv --save out/side_by_side.mp4
 p rig/synth.py out/syn/s1.mkv && p rig/analyze.py out/syn/s1.mkv --skip 0 && p rig/check.py out/syn/s1.mkv   # 用已知答案測試
